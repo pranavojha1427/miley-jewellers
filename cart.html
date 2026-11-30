@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart &amp; Price Breakdown | Miley Jewellers Durgapur</title>
+  <meta name="description" content="Review your Miley Jewellers shopping cart, manage items, adjust gold purity (18K/22K/24K) or silver percentage, view transparent total breakdown, and check out for safe all-India delivery.">
+  <meta name="theme-color" content="#0F2A22">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="has-bottom-bar">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- 1. Slim Announcement Bar -->
+  <div id="announcement" class="announcement-bar" role="region" aria-label="Store highlights">
+    <div class="container announcement-bar__inner">
+      <p class="announcement-bar__text">
+        <span class="announcement-bar__highlight">Lowest Making Charges</span>
+        <span class="announcement-bar__sep" aria-hidden="true">&middot;</span>
+        <span>Order Online &amp; Safe All-India Delivery</span>
+        <span class="announcement-bar__sep" aria-hidden="true">&middot;</span>
+        <span>Gold (18K / 22K / 24K) &amp; Silver</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. Sticky Header -->
+  <header class="site-header" id="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="Miley Jewellers — home">
+        <span class="logo-frame brand__logo-frame">
+          <img src="assets/logo.png" alt="Miley Jewellers" width="1024" height="1024" class="logo-frame__img" decoding="async">
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="index.html#collections">Collections</a></li>
+          <li><a class="site-nav__link" href="index.html#order-online">Order Online</a></li>
+          <li><a class="site-nav__link" href="index.html#why-miley">Why Miley</a></li>
+          <li><a class="site-nav__link" href="index.html#our-story">Our Story</a></li>
+          <li><a class="site-nav__link" href="index.html#rates">Rates</a></li>
+          <li><a class="site-nav__link" href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-header__actions">
+        <a
+          class="btn btn--bag"
+          id="bag-toggle"
+          href="cart.html"
+          aria-current="page"
+          aria-label="Shopping cart"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span class="btn__label">Cart</span>
+          <span class="bag-count" id="bag-count">0</span>
+        </a>
+
+        <a
+          class="btn btn--header-wa"
+          href="https://wa.me/918250404335?text=Hello%20Miley%20Jewellers%2C%20I%20would%20like%20assistance%20with%20my%20online%20cart%20order."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+          <span class="btn__label">WhatsApp</span>
+        </a>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="nav-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg class="nav-toggle__icon nav-toggle__icon--menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg class="nav-toggle__icon nav-toggle__icon--close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-labelledby="mobile-drawer-title" aria-hidden="true">
+    <div class="mobile-drawer__backdrop" data-drawer-close></div>
+    <nav class="mobile-drawer__panel" aria-label="Mobile navigation">
+      <div class="mobile-drawer__head">
+        <span id="mobile-drawer-title" class="eyebrow eyebrow--light">Navigation</span>
+        <button type="button" class="mobile-drawer__close" data-drawer-close aria-label="Close navigation menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <ul class="mobile-drawer__list">
+        <li><a class="mobile-drawer__link" href="index.html">Home</a></li>
+        <li><a class="mobile-drawer__link" href="gold.html">Gold Collection</a></li>
+        <li><a class="mobile-drawer__link" href="silver.html">Silver Collection</a></li>
+        <li><a class="mobile-drawer__link" href="bridal.html">Bridal Edit</a></li>
+        <li><a class="mobile-drawer__link" href="daily-wear.html">Daily Wear</a></li>
+        <li><a class="mobile-drawer__link" href="index.html#order-online">Customise Online</a></li>
+        <li><a class="mobile-drawer__link" href="index.html#contact">Visit Showroom</a></li>
+      </ul>
+      <div class="mobile-drawer__foot">
+        <a
+          class="btn btn--gold btn--full"
+          href="https://wa.me/918250404335?text=Hello%20Miley%20Jewellers%2C%20I%20would%20like%20to%20complete%20my%20online%20order."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Message on WhatsApp</span>
+        </a>
+        <p class="mobile-drawer__meta">Open daily &middot; 10 am to 8 pm &middot; Safe All-India Delivery</p>
+      </div>
+    </nav>
+  </div>
+
+  <main id="main-content" class="cart-page">
+    <div class="container">
+      <div class="cart-head">
+        <div>
+          <p class="eyebrow">Online Order &amp; All-India Delivery</p>
+          <h1 class="cart-head__title">Your Shopping Cart</h1>
+        </div>
+        <a class="cart-head__back" href="index.html#collections">&larr; Continue Exploring Collections</a>
+      </div>
+
+      <div class="cart-layout">
+        <!-- Left Column: Pincode check, rate notice, cart item cards (with remove button + gift note), assurances -->
+        <div class="cart-main-col">
+          <div class="pincode-checker" aria-label="Check All-India pincode delivery">
+            <span class="pincode-checker__country" aria-label="India">IN</span>
+            <div class="pincode-checker__input-wrap">
+              <input type="text" id="cart-pincode-input" class="pincode-checker__input" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit Pincode">
+              <button type="button" id="cart-pincode-btn" class="pincode-checker__btn">Check</button>
+            </div>
+            <p class="pincode-checker__result" id="cart-pincode-result" aria-live="polite"></p>
+          </div>
+
+          <div class="cart-notice-strip">
+            <span>Synced to today&rsquo;s Durgapur daily metal rate &middot; Transparent billing with lowest making charges (From 4% indicative).</span>
+            <a href="index.html#rates" class="cart-head__back">View Today&rsquo;s Rates</a>
+          </div>
+
+          <div id="cart-undo-banner" class="cart-undo-banner" role="status" aria-live="polite" hidden>
+            <span id="cart-undo-text">Item removed from cart.</span>
+            <button type="button" id="cart-undo-btn" class="cart-undo-banner__btn">Undo Remove</button>
+          </div>
+
+          <div id="cart-items-container" class="cart-items-stack" aria-live="polite"></div>
+
+          <div class="cart-assurances" aria-label="Miley Jewellers Assurances">
+            <div class="cart-assurance-tile">
+              <strong>Certified Purity</strong>
+              <span>18K, 22K, 24K Gold &amp; pure Silver options with verified billing</span>
+            </div>
+            <div class="cart-assurance-tile">
+              <strong>Lowest Making Charges</strong>
+              <span>Clear itemized rate + making + GST breakup on every invoice</span>
+            </div>
+            <div class="cart-assurance-tile">
+              <strong>Safe All-India Delivery</strong>
+              <span>Tamper-proof insured packaging dispatched from Durgapur</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Order Summary Breakdown & Checkout Form -->
+        <aside class="cart-side-col" aria-label="Order Summary and Checkout">
+          <section class="cart-summary-card">
+            <h2 class="cart-summary-card__title">Order Summary</h2>
+
+            <details class="cart-coupon-note">
+              <summary class="form-label">Promo / Special Jewellery Request Note</summary>
+              <div class="form-field">
+                <input type="text" id="cart-order-note" class="form-control" placeholder="e.g. Custom bridal delivery date or offer enquiry (optional)">
+              </div>
+            </details>
+
+            <div class="cart-summary-rows" id="cart-summary-rows" aria-live="polite"></div>
+
+            <p class="order-bag-item__meta">
+              <!-- TODO: CLIENT: Confirm insured delivery charge threshold, promo code support, and payment gateway -->
+              Indicative totals reflect Durgapur daily metal rates + 4% indicative making + 3% GST. Final invoice is confirmed before payment.
+            </p>
+          </section>
+
+          <section class="cart-checkout-card" id="cart-checkout-section" aria-labelledby="cart-checkout-heading">
+            <form id="order-checkout-form" class="enquiry-form" novalidate>
+              <h2 class="visit-form-card__title" id="cart-checkout-heading">All-India Delivery Details</h2>
+              <p class="visit-form-card__lead">
+                Enter your shipping address anywhere in India to confirm and place your order.
+              </p>
+
+              <div class="form-field">
+                <label class="form-label" for="order-name">Full Name</label>
+                <input class="form-control" id="order-name" name="name" type="text" autocomplete="name" required placeholder="Recipient full name">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="order-phone">Mobile / WhatsApp Number</label>
+                <input class="form-control" id="order-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit Indian mobile number">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="order-address">House / Flat No., Street &amp; Landmark</label>
+                <textarea class="form-control form-control--textarea" id="order-address" name="address" rows="2" required placeholder="Complete delivery street address"></textarea>
+              </div>
+
+              <div class="order-checkout-grid">
+                <div class="form-field">
+                  <label class="form-label" for="order-city">City / Town</label>
+                  <input class="form-control" id="order-city" name="city" type="text" autocomplete="address-level2" required placeholder="e.g. Kolkata / Pune">
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="order-pincode">Pin Code</label>
+                  <input class="form-control" id="order-pincode" name="pincode" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code" required placeholder="6-digit pin">
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="order-state">State</label>
+                <input class="form-control" id="order-state" name="state" type="text" autocomplete="address-level1" required placeholder="e.g. West Bengal / Maharashtra">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="order-payment-note">Preferred Payment &amp; Delivery Mode</label>
+                <select class="form-control form-control--select" id="order-payment-note" name="paymentMode">
+                  <option value="Insured All-India Delivery (UPI / Bank Transfer)">Insured All-India Delivery (UPI / Bank Transfer)</option>
+                  <option value="Durgapur Showroom Pickup &amp; Inspection">Durgapur Showroom Pickup &amp; Inspection</option>
+                </select>
+              </div>
+
+              <div id="order-form-feedback" class="enquiry-feedback" role="status" aria-live="polite" hidden></div>
+
+              <button type="submit" class="btn btn--gold enquiry-form__submit">
+                <span>Place Order &amp; Confirm via WhatsApp</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Cart Summary Bar (Tanishq-inspired in Miley Emerald/Ivory/Gold palette) -->
+  <div class="cart-bottom-bar" role="region" aria-label="Cart total summary bar">
+    <div class="container cart-bottom-bar__inner">
+      <div class="cart-bottom-bar__total">
+        Total (<span id="cart-bottom-count">0 items</span>) : <strong id="cart-bottom-total">&#8377;0</strong>
+      </div>
+      <a href="#cart-checkout-section" class="btn btn--gold" id="cart-proceed-btn">Proceed to Checkout</a>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand-col">
+          <a class="brand site-footer__brand" href="index.html" aria-label="Miley Jewellers — home">
+            <span class="logo-frame footer__logo-frame">
+              <img src="assets/logo.png" alt="Miley Jewellers" width="1024" height="1024" class="logo-frame__img" loading="lazy" decoding="async">
+            </span>
+          </a>
+          <p class="site-footer__tagline">
+            Certified gold and silver jewellery from Durgapur with the lowest making charges, custom purity online ordering, and safe all-India delivery.
+          </p>
+        </div>
+
+        <div class="site-footer__col">
+          <h2 class="site-footer__heading">Collections &amp; Links</h2>
+          <nav class="site-footer__nav" aria-label="Footer navigation">
+            <ul class="site-footer__links">
+              <li><a class="site-footer__link" href="index.html">Home</a></li>
+              <li><a class="site-footer__link" href="gold.html">Gold Collection</a></li>
+              <li><a class="site-footer__link" href="silver.html">Silver Collection</a></li>
+              <li><a class="site-footer__link" href="bridal.html">Bridal Edit</a></li>
+              <li><a class="site-footer__link" href="daily-wear.html">Daily Wear</a></li>
+              <li><a class="site-footer__link" href="index.html#order-online">Order Online</a></li>
+              <li><a class="site-footer__link" href="index.html#rates">Daily Rates</a></li>
+              <li><a class="site-footer__link" href="index.html#contact">Visit Us</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="site-footer__col">
+          <h2 class="site-footer__heading">Showroom Hours</h2>
+          <p class="site-footer__hours">
+            <strong>Open Every Day:</strong> 10:00 AM &ndash; 8:00 PM (IST)
+          </p>
+          <p class="site-footer__address">
+            Ashray Apartment, 1/A, Karangapara Rd, Industrial Area, Durgapur, West Bengal 713201
+          </p>
+          <p class="site-footer__phone">
+            <a class="site-footer__link" href="tel:+918250404335">082504 04335</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p class="site-footer__copy">&copy; Miley Jewellers</p>
+        <p class="site-footer__meta">Est. April 2024 &middot; Durgapur, West Bengal &middot; Safe All-India Delivery</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="js/animations.js" defer></script>
+  <script src="js/products.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

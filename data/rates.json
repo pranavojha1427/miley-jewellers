@@ -1,0 +1,15 @@
+{
+  "_comment": "Durgapur market reference rates (1 Dec 2026) verified from live Indian bullion sources; js/main.js also auto-refreshes daily from live XAU/XAG INR feeds when the date advances.",
+  "currency": "INR",
+  "unit": "per gram",
+  "gold24k": 12704,
+  "gold22k": 11645,
+  "gold18k": 9528,
+  "silver": 175,
+  "lastUpdated": "1 Dec 2026",
+  "lastUpdatedIso": "2026-12-01",
+  "marketFactorGold": 1.1658,
+  "marketFactorSilver": 1.3289,
+  "source": "Durgapur bullion market reference",
+  "note": "Indicative Durgapur rates per gram (18K, 22K, 24K Gold & Silver), excluding making charges and GST. Message us on WhatsApp for live billing confirmation."
+}
