@@ -166,12 +166,113 @@
   }
 
   /**
-   * Handle in-page anchor links smoothly (or cleanly no-op if target not yet built).
+   * Handle in-page anchor links, cross-page hash hops, and clean URL bar paths (strip index.html and #hash).
    */
   function initAnchorLinks() {
     const header = document.getElementById('site-header');
+    const CROSS_SCROLL_KEY = 'miley_scroll_target';
+
+    function scrollToElement(target, immediate) {
+      if (!target) return;
+      const offset = header ? -header.offsetHeight : 0;
+
+      if (lenisInstance) {
+        lenisInstance.scrollTo(target, immediate ? { offset: offset, immediate: true } : { offset: offset });
+      } else {
+        const y = target.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({
+          top: Math.max(0, y),
+          behavior: immediate || prefersReducedMotion.matches ? 'auto' : 'smooth'
+        });
+      }
+    }
+
+    function cleanAddressBarUrl() {
+      if (window.location.protocol === 'file:' || !window.history || typeof window.history.replaceState !== 'function') {
+        return;
+      }
+      const cleanPath = window.location.pathname.replace(/\/index\.html$/i, '/');
+      const cleanUrl = cleanPath + window.location.search;
+      if (cleanPath !== window.location.pathname || window.location.hash) {
+        window.history.replaceState(null, '', cleanUrl);
+      }
+    }
+
+    let pendingHash = window.location.hash || '';
+    try {
+      const storedHash = window.sessionStorage.getItem(CROSS_SCROLL_KEY);
+      if (storedHash) {
+        window.sessionStorage.removeItem(CROSS_SCROLL_KEY);
+        if (!pendingHash) {
+          pendingHash = storedHash;
+        }
+      }
+    } catch (_err) {
+      // Ignore storage access errors
+    }
+
+    cleanAddressBarUrl();
+
+    if (pendingHash && pendingHash.length > 1) {
+      let initialTarget = null;
+      try {
+        initialTarget = document.querySelector(pendingHash);
+      } catch (_err) {
+        initialTarget = null;
+      }
+      if (initialTarget) {
+        window.requestAnimationFrame(function () {
+          scrollToElement(initialTarget, true);
+        });
+        window.addEventListener(
+          'load',
+          function () {
+            scrollToElement(initialTarget, true);
+          },
+          { once: true }
+        );
+      }
+    }
+
+    window.addEventListener('hashchange', function () {
+      const newHash = window.location.hash;
+      cleanAddressBarUrl();
+      if (newHash && newHash.length > 1) {
+        try {
+          const target = document.querySelector(newHash);
+          if (target) scrollToElement(target, false);
+        } catch (_err) {
+          // Ignore invalid selector hashes
+        }
+      }
+    });
 
     document.addEventListener('click', function (e) {
+      const crossLink = e.target.closest('a[href^="./#"]');
+      if (
+        crossLink &&
+        window.location.protocol !== 'file:' &&
+        e.button === 0 &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.shiftKey &&
+        !e.altKey
+      ) {
+        const crossHref = crossLink.getAttribute('href');
+        const crossHash = crossHref ? crossHref.slice(2) : '';
+        if (crossHash && crossHash.length > 1) {
+          e.preventDefault();
+          try {
+            window.sessionStorage.setItem(CROSS_SCROLL_KEY, crossHash);
+          } catch (_err) {
+            window.location.href = crossHref;
+            return;
+          }
+          window.location.href = './';
+          return;
+        }
+      }
+
       const link = e.target.closest('a[href^="#"]');
       if (!link) return;
 
@@ -180,19 +281,7 @@
 
       const target = document.querySelector(hash);
       e.preventDefault();
-      if (!target) return;
-
-      const offset = header ? -header.offsetHeight : 0;
-
-      if (lenisInstance) {
-        lenisInstance.scrollTo(target, { offset: offset });
-      } else {
-        const y = target.getBoundingClientRect().top + window.scrollY + offset;
-        window.scrollTo({
-          top: Math.max(0, y),
-          behavior: prefersReducedMotion.matches ? 'auto' : 'smooth'
-        });
-      }
+      scrollToElement(target, false);
     });
   }
 
@@ -1871,7 +1960,7 @@
           { href: 'silver.html', label: 'Browse Silver' },
           { href: 'bridal.html', label: 'Bridal Edit' },
           { href: 'daily-wear.html', label: 'Daily Wear' },
-          { href: 'index.html#order-online', label: 'Customise Online' }
+          { href: './#order-online', label: 'Customise Online' }
         ].forEach(function (nav) {
           const a = document.createElement('a');
           a.className = 'collection-pill';
