@@ -191,7 +191,9 @@
       if (window.location.protocol === 'file:' || !window.history || typeof window.history.replaceState !== 'function') {
         return;
       }
-      const cleanPath = window.location.pathname.replace(/\/index\.html$/i, '/');
+      const cleanPath = window.location.pathname
+        .replace(/\/index\.html$/i, '/')
+        .replace(/\.html$/i, '');
       const cleanUrl = cleanPath + window.location.search;
       if (cleanPath !== window.location.pathname || window.location.hash) {
         window.history.replaceState(null, '', cleanUrl);
@@ -1268,7 +1270,7 @@
         actionWrap.className = 'floating-cart-toast__actions';
         const viewBtn = document.createElement('a');
         viewBtn.className = 'btn btn--gold';
-        viewBtn.href = 'cart.html';
+        viewBtn.href = 'cart';
         viewBtn.textContent = 'View Cart \u2192';
         actionWrap.appendChild(viewBtn);
 
@@ -1555,7 +1557,7 @@
       if (opts && opts.openDrawer && drawer) {
         openDrawer();
       } else if (opts && opts.openDrawer && !drawer) {
-        window.location.href = 'cart.html';
+        window.location.href = 'cart';
       } else if (!opts || opts.notify !== false) {
         showCartToast(name, purity);
       }
@@ -1956,10 +1958,10 @@
         const linkRow = document.createElement('div');
         linkRow.className = 'collection-pills';
         [
-          { href: 'gold.html', label: 'Browse Gold' },
-          { href: 'silver.html', label: 'Browse Silver' },
-          { href: 'bridal.html', label: 'Bridal Edit' },
-          { href: 'daily-wear.html', label: 'Daily Wear' },
+          { href: 'gold', label: 'Browse Gold' },
+          { href: 'silver', label: 'Browse Silver' },
+          { href: 'bridal', label: 'Bridal Edit' },
+          { href: 'daily-wear', label: 'Daily Wear' },
           { href: './#order-online', label: 'Customise Online' }
         ].forEach(function (nav) {
           const a = document.createElement('a');
@@ -2016,7 +2018,7 @@
         if (item.id && item.id.indexOf('custom-') !== 0) {
           const link = document.createElement('a');
           link.className = 'product-card__title-link';
-          link.href = 'product.html?id=' + encodeURIComponent(item.id);
+          link.href = 'product?id=' + encodeURIComponent(item.id);
           link.textContent = item.name;
           titleEl.appendChild(link);
         } else {
@@ -2266,10 +2268,10 @@
       };
 
       const CAT_HREF = {
-        gold: 'gold.html',
-        silver: 'silver.html',
-        bridal: 'bridal.html',
-        'daily wear': 'daily-wear.html'
+        gold: 'gold',
+        silver: 'silver',
+        bridal: 'bridal',
+        'daily wear': 'daily-wear'
       };
 
       function syncBarWeightOptions(baseWeight) {
@@ -2375,7 +2377,7 @@
         }
         if (crumbCat) {
           crumbCat.textContent = product.category || 'Collection';
-          crumbCat.href = CAT_HREF[String(product.category || '').toLowerCase()] || 'gold.html';
+          crumbCat.href = CAT_HREF[String(product.category || '').toLowerCase()] || 'gold';
         }
         if (crumbName) crumbName.textContent = product.name;
         if (weightInput) weightInput.value = String(pdpState.weight);
@@ -2456,7 +2458,13 @@
           const chosen = catalog.find(function (it) {
             return it.id === picker.value;
           });
-          if (chosen) setActiveProduct(chosen);
+          if (chosen) {
+            setActiveProduct(chosen);
+            if (window.location.protocol !== 'file:' && window.history && typeof window.history.replaceState === 'function') {
+              const nextPath = window.location.pathname.replace(/\.html$/i, '');
+              window.history.replaceState(null, '', nextPath + '?id=' + encodeURIComponent(chosen.id));
+            }
+          }
         });
       }
 

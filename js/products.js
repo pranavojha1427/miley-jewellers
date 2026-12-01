@@ -322,7 +322,7 @@
     const purityOptions = getPurityOptions(metalType);
     let selectedPurity = normalizePurity(metalType, product.purity);
 
-    const productHref = 'product.html?id=' + encodeURIComponent(product.id || '');
+    const productHref = 'product?id=' + encodeURIComponent(product.id || '');
 
     // Media slot with primary + hover second-image swap
     const media = document.createElement('div');
