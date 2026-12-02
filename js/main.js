@@ -2720,6 +2720,39 @@
         pdpState.qty = 1;
 
         document.title = product.name + ' | Miley Jewellers Durgapur';
+        const seoDesc =
+          product.name +
+          ' (' +
+          (product.purity || product.metal || 'Certified') +
+          ', ' +
+          (product.weight || '10 g') +
+          ') — transparent pricing, lowest making charges & insured all-India delivery at Miley Jewellers Durgapur.';
+        const metaDescEl = document.querySelector('meta[name="description"]');
+        if (metaDescEl) metaDescEl.setAttribute('content', seoDesc);
+        const ogTitleEl = document.querySelector('meta[property="og:title"]');
+        if (ogTitleEl) ogTitleEl.setAttribute('content', document.title);
+        const ogDescEl = document.querySelector('meta[property="og:description"]');
+        if (ogDescEl) ogDescEl.setAttribute('content', seoDesc);
+        if (window.location.protocol !== 'file:') {
+          const cleanCanonical =
+            window.location.origin +
+            window.location.pathname.replace(/\.html$/i, '') +
+            '?id=' +
+            encodeURIComponent(product.id);
+          const canonEl = document.querySelector('link[rel="canonical"]');
+          if (canonEl) canonEl.setAttribute('href', cleanCanonical);
+          const ogUrlEl = document.querySelector('meta[property="og:url"]');
+          if (ogUrlEl) ogUrlEl.setAttribute('href', cleanCanonical);
+          if (product.image) {
+            try {
+              const absImg = new URL(product.image, window.location.href).href;
+              const ogImgEl = document.querySelector('meta[property="og:image"]');
+              if (ogImgEl) ogImgEl.setAttribute('content', absImg);
+            } catch (_urlErr) {
+              // Keep existing og:image if relative URL cannot resolve
+            }
+          }
+        }
         pdpTitle.textContent = product.name;
         if (eyebrow) {
           eyebrow.textContent = (product.category || 'Certified Collection') + (product.sample ? ' \u00B7 Sample Preview' : '');
