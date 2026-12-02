@@ -720,7 +720,10 @@
 
     async function loadDashboardData() {
       const res = await supa.fetchStoreData();
-      if (schemaWarnEl) schemaWarnEl.hidden = res.configured;
+      if (schemaWarnEl) schemaWarnEl.hidden = res.configured || Boolean(res.error);
+      if (res.error) {
+        showToast(res.error, true);
+      }
 
       const needsSeed = res.configured && (!res.settings || !res.products || !res.products.length);
       if (seedBannerEl) seedBannerEl.hidden = !needsSeed;

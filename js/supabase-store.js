@@ -203,9 +203,8 @@
    * Gracefully returns null fields if tables are not created yet.
    */
   async function fetchStoreData() {
-    const cacheBust = '_ts=' + Date.now();
-    const settingsUrl = SUPABASE_URL + '/rest/v1/store_settings?id=eq.1&select=*&' + cacheBust;
-    const productsUrl = SUPABASE_URL + '/rest/v1/products?select=*&order=sort_order.asc,name.asc&' + cacheBust;
+    const settingsUrl = SUPABASE_URL + '/rest/v1/store_settings?id=eq.1&select=*';
+    const productsUrl = SUPABASE_URL + '/rest/v1/products?select=*&order=sort_order.asc,name.asc';
 
     try {
       const results = await Promise.all([
@@ -220,8 +219,17 @@
         return { configured: false, settings: null, products: null };
       }
 
-      const settingsRows = settingsRes.ok ? await settingsRes.json() : [];
-      const productRows = productsRes.ok ? await productsRes.json() : [];
+      if (!settingsRes.ok || !productsRes.ok) {
+        return {
+          configured: false,
+          error: await parseErrorMessage(!settingsRes.ok ? settingsRes : productsRes, 'Could not load store data.'),
+          settings: null,
+          products: null
+        };
+      }
+
+      const settingsRows = await settingsRes.json();
+      const productRows = await productsRes.json();
 
       return {
         configured: true,
