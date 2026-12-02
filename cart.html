@@ -163,7 +163,7 @@
           </div>
 
           <div class="cart-notice-strip">
-            <span>Synced to today&rsquo;s Durgapur daily metal rate &middot; Transparent billing with lowest making charges (From 4% indicative).</span>
+            <span id="cart-making-notice">Synced to today&rsquo;s Durgapur daily metal rate &middot; Transparent billing with lowest making charges (From 4% indicative).</span>
             <a href="./#rates" class="cart-head__back">View Today&rsquo;s Rates</a>
           </div>
 
@@ -204,7 +204,7 @@
 
             <div class="cart-summary-rows" id="cart-summary-rows" aria-live="polite"></div>
 
-            <p class="order-bag-item__meta">
+            <p class="order-bag-item__meta" id="cart-totals-disclaimer">
               <!-- TODO: CLIENT: Confirm insured delivery charge threshold, promo code support, and payment gateway -->
               Indicative totals reflect Durgapur daily metal rates + 4% indicative making + 3% GST. Final invoice is confirmed before payment.
             </p>
@@ -338,6 +338,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="js/animations.js" defer></script>
+  <script src="js/supabase-store.js" defer></script>
   <script src="js/products.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>

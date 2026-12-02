@@ -667,7 +667,7 @@
               <span class="pricing-term__label">Component 02</span>
               <h3 class="pricing-term__title">Making Charge</h3>
               <p class="pricing-term__meta">Craftsmanship &amp; finishing</p>
-              <span class="pricing-term__chip pricing-term__chip--todo" title="Indicative placeholder until client confirms">
+              <span class="pricing-term__chip pricing-term__chip--todo" id="pricing-making-chip" title="Indicative making charge percentage">
                 From 4% (Indicative)
               </span>
             </div>
@@ -679,7 +679,7 @@
               <span class="pricing-term__label">Component 03</span>
               <h3 class="pricing-term__title">GST</h3>
               <p class="pricing-term__meta">Applicable government tax</p>
-              <span class="pricing-term__chip pricing-term__chip--todo" title="Indicative GST rate until client confirms">
+              <span class="pricing-term__chip pricing-term__chip--todo" id="pricing-gst-chip" title="Indicative GST percentage">
                 3% GST (Indicative)
               </span>
             </div>
@@ -784,11 +784,11 @@
                   <strong id="order-calc-metal">&#8377;1,16,450</strong>
                 </div>
                 <div class="order-breakdown__row">
-                  <span>Indicative Making Charges (From 4%)</span>
+                  <span id="order-making-label">Indicative Making Charges (From 4%)</span>
                   <strong id="order-calc-making">&#8377;4,658</strong>
                 </div>
                 <div class="order-breakdown__row">
-                  <span>Indicative GST (3%)</span>
+                  <span id="order-gst-label">Indicative GST (3%)</span>
                   <strong id="order-calc-gst">&#8377;3,633</strong>
                 </div>
                 <div class="order-breakdown__row">
@@ -906,6 +906,7 @@
             <div class="story__frame">
               <div class="story__parallax">
                 <img
+                  id="our-story-img"
                   src="assets/img/our-story.webp"
                   alt="Smiling patron wearing layered pearl-gold jewellery at Miley Jewellers in Durgapur"
                   width="286"
@@ -916,7 +917,7 @@
                 >
               </div>
             </div>
-            <figcaption class="story__caption">
+            <figcaption class="story__caption" id="our-story-caption">
               Miley Jewellers &middot; Durgapur, West Bengal
             </figcaption>
           </figure>
@@ -1976,6 +1977,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="js/animations.js" defer></script>
+  <script src="js/supabase-store.js" defer></script>
   <script src="js/products.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>

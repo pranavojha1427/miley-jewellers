@@ -670,7 +670,136 @@
   }
 
   /**
-   * Load daily Durgapur 18K, 22K, 24K gold and silver rates from data/rates.json and auto-switch daily from live internet feeds.
+   * Sync visible making-charge % and GST % copy labels across storefront pages.
+   */
+  function syncPercentageCopy(makingPct, gstPct) {
+    const mk = Number.isFinite(Number(makingPct)) ? Number(makingPct) : 4;
+    const gst = Number.isFinite(Number(gstPct)) ? Number(gstPct) : 3;
+
+    const pricingMaking = document.getElementById('pricing-making-chip');
+    const pricingGst = document.getElementById('pricing-gst-chip');
+    const orderMaking = document.getElementById('order-making-label');
+    const orderGst = document.getElementById('order-gst-label');
+    const goldNote = document.getElementById('gold-pricing-note');
+    const pdpTax = document.getElementById('pdp-tax-note');
+    const pdpMaking = document.getElementById('pdp-making-label');
+    const pdpGst = document.getElementById('pdp-gst-label');
+    const cartNotice = document.getElementById('cart-making-notice');
+    const cartDisclaimer = document.getElementById('cart-totals-disclaimer');
+
+    if (pricingMaking) pricingMaking.textContent = 'From ' + mk + '% (Indicative)';
+    if (pricingGst) pricingGst.textContent = gst + '% GST (Indicative)';
+    if (orderMaking) orderMaking.textContent = 'Indicative Making Charges (From ' + mk + '%)';
+    if (orderGst) orderGst.textContent = 'Indicative GST (' + gst + '%)';
+    if (goldNote) {
+      goldNote.textContent =
+        'Clear itemized pricing (Gold Value + Making Charge from ' +
+        mk +
+        '% + ' +
+        gst +
+        '% GST) shared transparently before you confirm.';
+    }
+    if (pdpTax) pdpTax.textContent = 'Est. total incl. ' + mk + '% making & ' + gst + '% GST';
+    if (pdpMaking) pdpMaking.textContent = 'Making Charges (From ' + mk + '% indicative)';
+    if (pdpGst) pdpGst.textContent = 'Indicative GST (' + gst + '%)';
+    if (cartNotice) {
+      cartNotice.textContent =
+        'Synced to today\u2019s Durgapur daily metal rate \u00B7 Transparent billing with lowest making charges (From ' +
+        mk +
+        '% indicative).';
+    }
+    if (cartDisclaimer) {
+      cartDisclaimer.textContent =
+        'Indicative totals reflect Durgapur daily metal rates + ' +
+        mk +
+        '% indicative making + ' +
+        gst +
+        '% GST (or owner fixed item pricing where set). Final invoice is confirmed before payment.';
+    }
+  }
+
+  /**
+   * Update #our-story showcase photo and caption safely.
+   */
+  function applyStoryMedia(imageUrl, captionText) {
+    const imgEl = document.getElementById('our-story-img');
+    const capEl = document.getElementById('our-story-caption');
+    const supa = window.MileySupabase;
+    if (imgEl && imageUrl && (!supa || supa.isSafeMediaUrl(imageUrl))) {
+      imgEl.src = imageUrl.trim();
+    }
+    if (capEl && typeof captionText === 'string' && captionText.trim() !== '') {
+      capEl.textContent = captionText.trim();
+    }
+  }
+
+  /**
+   * Rebuild gallery masonry grid dynamically from Supabase store_settings.gallery_items.
+   */
+  function applyGalleryItems(items) {
+    const masonry = document.querySelector('#gallery .gallery-masonry');
+    const supa = window.MileySupabase;
+    if (!masonry || !Array.isArray(items) || !items.length) return;
+
+    const validItems = items.filter(function (item) {
+      return item && item.imageUrl && (!supa || supa.isSafeMediaUrl(item.imageUrl));
+    });
+    if (!validItems.length) return;
+
+    const shapeMap = {
+      landscape: { cls: 'gallery-tile--landscape', w: 1024, h: 640 },
+      square: { cls: 'gallery-tile--square', w: 1024, h: 1024 },
+      tall: { cls: 'gallery-tile--tall', w: 819, h: 1024 }
+    };
+
+    masonry.textContent = '';
+    validItems.forEach(function (item, idx) {
+      const wrap = document.createElement('div');
+      wrap.className = 'gallery-masonry__item';
+
+      const shape = shapeMap[String(item.shape || 'square').toLowerCase()] || shapeMap.square;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gallery-tile ' + shape.cls;
+      btn.setAttribute('data-gallery-index', String(idx));
+      btn.setAttribute('data-gallery-title', String(item.title || 'Miley Gallery Piece'));
+      btn.setAttribute('data-gallery-note', String(item.note || ''));
+      btn.setAttribute('aria-label', 'Inspect ' + String(item.title || 'gallery piece'));
+
+      const frame = document.createElement('span');
+      frame.className = 'gallery-tile__frame';
+      const img = document.createElement('img');
+      img.className = 'gallery-tile__img';
+      img.src = item.imageUrl.trim();
+      img.alt = String(item.imageAlt || item.title || 'Miley Jewellers gallery piece');
+      img.width = shape.w;
+      img.height = shape.h;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      frame.appendChild(img);
+
+      const meta = document.createElement('span');
+      meta.className = 'gallery-tile__meta';
+      const tag = document.createElement('span');
+      tag.className = 'gallery-tile__tag';
+      tag.textContent = String(item.tag || 'Miley Curated');
+      const name = document.createElement('span');
+      name.className = 'gallery-tile__name';
+      name.textContent = String(item.title || 'Jewellery Showcase').replace(/^\d+\s*[\u2014\-]\s*/, '');
+      meta.appendChild(tag);
+      meta.appendChild(name);
+
+      btn.appendChild(frame);
+      btn.appendChild(meta);
+      wrap.appendChild(btn);
+      masonry.appendChild(wrap);
+    });
+  }
+
+  let heroController = null;
+
+  /**
+   * Load daily Durgapur 18K, 22K, 24K gold and silver rates + live Supabase settings/catalog.
    */
   async function initLiveRates() {
     const rate24kEl = document.getElementById('rate-gold-24k');
@@ -680,6 +809,8 @@
     const updatedEl = document.getElementById('rates-updated-date');
     const statusEl = document.getElementById('rates-status');
     const footnoteEl = document.getElementById('rates-footnote');
+
+    let supabaseRatesApplied = false;
 
     function applyRatesToDom(ratePayload, noteText) {
       const g24Raw = Number(ratePayload && ratePayload.gold24k);
@@ -717,12 +848,32 @@
         footnoteEl.textContent = noteText.trim();
       }
 
+      const prevRates = window.MileyRates || {};
+      const mkNum = Number(ratePayload && ratePayload.makingChargePct);
+      const gstNum = Number(ratePayload && ratePayload.gstPct);
+      const makingChargePct = Number.isFinite(mkNum) && mkNum >= 0 ? mkNum : (Number.isFinite(prevRates.makingChargePct) ? prevRates.makingChargePct : 4);
+      const gstPct = Number.isFinite(gstNum) && gstNum >= 0 ? gstNum : (Number.isFinite(prevRates.gstPct) ? prevRates.gstPct : 3);
+      const goldPurities =
+        Array.isArray(ratePayload && ratePayload.goldPurities) && ratePayload.goldPurities.length
+          ? ratePayload.goldPurities
+          : prevRates.goldPurities || ['18K', '22K', '24K'];
+      const silverPercentages =
+        Array.isArray(ratePayload && ratePayload.silverPercentages) && ratePayload.silverPercentages.length
+          ? ratePayload.silverPercentages
+          : prevRates.silverPercentages || ['80%', '92.5%', '99.9%'];
+
+      syncPercentageCopy(makingChargePct, gstPct);
+
       if (Number.isFinite(g22Num) && Number.isFinite(g24Num) && Number.isFinite(silNum)) {
         window.MileyRates = {
           gold24k: Math.round(g24Num),
           gold22k: Math.round(g22Num),
           gold18k: Math.round(g18Num),
           silver: Math.round(silNum),
+          makingChargePct: makingChargePct,
+          gstPct: gstPct,
+          goldPurities: goldPurities,
+          silverPercentages: silverPercentages,
           lastUpdated: dateText
         };
         document.dispatchEvent(new CustomEvent('miley:ratesready', { detail: window.MileyRates }));
@@ -741,6 +892,13 @@
       }
     }
 
+    // Kick off live Supabase storefront sync in parallel with local fallback JSON
+    const supaPromise =
+      window.MileySupabase && typeof window.MileySupabase.fetchStoreData === 'function'
+        ? window.MileySupabase.fetchStoreData()
+        : Promise.resolve({ configured: false, settings: null, products: null });
+
+    let baseRatesData = null;
     try {
       const response = await fetch('data/rates.json', {
         cache: 'no-store',
@@ -750,15 +908,14 @@
         throw new Error('HTTP ' + response.status);
       }
 
-      const data = await response.json();
+      baseRatesData = await response.json();
       const istToday = getIstDateInfo();
 
-      applyRatesToDom(data, data && data.note);
+      applyRatesToDom(baseRatesData, baseRatesData && baseRatesData.note);
 
-      // Automatically switch daily when the current IST date advances past data/rates.json's lastUpdatedIso
-      if (!data.lastUpdatedIso || istToday.iso > data.lastUpdatedIso) {
-        const liveDaily = await fetchDailyInternetMetals(data, istToday);
-        if (liveDaily) {
+      if (!baseRatesData.lastUpdatedIso || istToday.iso > baseRatesData.lastUpdatedIso) {
+        const liveDaily = await fetchDailyInternetMetals(baseRatesData, istToday);
+        if (liveDaily && !supabaseRatesApplied) {
           applyRatesToDom(
             liveDaily,
             'Auto-updated daily Durgapur indicative reference per gram (18K, 22K, 24K Gold & Silver), excluding making charges and GST.'
@@ -782,6 +939,63 @@
         statusEl.textContent =
           'Live rates could not be loaded right now. Please message us on WhatsApp for today\u2019s 18K, 22K, 24K gold and silver rates per gram.';
       }
+    }
+
+    try {
+      const store = await supaPromise;
+      if (store && store.settings) {
+        const s = store.settings;
+        supabaseRatesApplied = true;
+        applyRatesToDom(
+          {
+            gold24k: s.gold_24k,
+            gold22k: s.gold_22k,
+            gold18k: s.gold_18k,
+            silver: s.silver,
+            makingChargePct: s.making_charge_pct,
+            gstPct: s.gst_pct,
+            goldPurities: Array.isArray(s.gold_purities) ? s.gold_purities : null,
+            silverPercentages: Array.isArray(s.silver_percentages) ? s.silver_percentages : null,
+            lastUpdated: s.rate_updated_label || 'Showroom Live'
+          },
+          s.rate_note
+        );
+
+        if (s.auto_sync_daily === true && baseRatesData) {
+          const istNow = getIstDateInfo();
+          const updatedIso = typeof s.updated_at === 'string' ? s.updated_at.slice(0, 10) : '';
+          if (updatedIso && istNow.iso > updatedIso) {
+            const synced = await fetchDailyInternetMetals(baseRatesData, istNow);
+            if (synced) {
+              synced.makingChargePct = s.making_charge_pct;
+              synced.gstPct = s.gst_pct;
+              synced.goldPurities = s.gold_purities;
+              synced.silverPercentages = s.silver_percentages;
+              applyRatesToDom(
+                synced,
+                'Auto-updated daily Durgapur indicative reference per gram (18K, 22K, 24K Gold & Silver), excluding making charges and GST.'
+              );
+            }
+          }
+        }
+
+        applyStoryMedia(s.our_story_image, s.our_story_caption);
+        applyGalleryItems(s.gallery_items);
+        if (heroController && Array.isArray(s.hero_slides) && s.hero_slides.length) {
+          heroController.setSlides(s.hero_slides);
+        }
+      }
+
+      if (store && Array.isArray(store.products) && store.products.length && window.MileyProducts && window.MileySupabase) {
+        const normalizedCatalog = store.products
+          .map(window.MileySupabase.normalizeProductRow)
+          .filter(Boolean);
+        if (normalizedCatalog.length) {
+          window.MileyProducts.applyExternalCatalog(normalizedCatalog);
+        }
+      }
+    } catch (_err) {
+      // Keep local fallback smoothly if cloud sync fails
     }
   }
 
@@ -886,12 +1100,12 @@
   }
 
   /**
-   * Initialize accessible gallery lightbox modal for the 8 gallery tiles.
+   * Initialize accessible gallery lightbox modal with event delegation so dynamic Supabase updates work automatically.
    */
   function initGalleryLightbox() {
     const lightbox = document.getElementById('gallery-lightbox');
-    const tiles = Array.prototype.slice.call(document.querySelectorAll('.gallery-tile[data-gallery-index]'));
-    if (!lightbox || !tiles.length) return;
+    const masonry = document.querySelector('#gallery .gallery-masonry');
+    if (!lightbox || !masonry) return;
 
     const mediaEl = document.getElementById('lightbox-media');
     const titleEl = document.getElementById('lightbox-title');
@@ -905,7 +1119,13 @@
     let activeIndex = 0;
     let lastTrigger = null;
 
+    function getTiles() {
+      return Array.prototype.slice.call(masonry.querySelectorAll('.gallery-tile[data-gallery-index]'));
+    }
+
     function renderSlide(index) {
+      const tiles = getTiles();
+      if (!tiles.length) return;
       activeIndex = (index + tiles.length) % tiles.length;
       const tile = tiles[activeIndex];
       const title = tile.getAttribute('data-gallery-title') || '';
@@ -959,11 +1179,12 @@
       if (lenisInstance) lenisInstance.start();
     }
 
-    tiles.forEach(function (tile, idx) {
-      tile.addEventListener('click', function () {
-        const parsed = parseInt(tile.getAttribute('data-gallery-index'), 10);
-        openLightbox(Number.isNaN(parsed) ? idx : parsed, tile);
-      });
+    masonry.addEventListener('click', function (e) {
+      const tile = e.target.closest('.gallery-tile[data-gallery-index]');
+      if (!tile) return;
+      const tiles = getTiles();
+      const idx = tiles.indexOf(tile);
+      openLightbox(idx >= 0 ? idx : 0, tile);
     });
 
     closeTargets.forEach(function (target) {
@@ -1080,15 +1301,15 @@
   }
 
   /**
-   * Initialize calm 3-slide hero mood & model portrait switcher (Gold, Bridal Highlights, Silver).
+   * Initialize calm 3-slide (or owner-edited) hero mood & model portrait switcher.
    */
   function initHeroSlides() {
     const hero = document.getElementById('hero');
-    const tabs = Array.prototype.slice.call(document.querySelectorAll('.hero__slide-tab'));
+    const tabList = hero ? hero.querySelector('.hero__slides') : null;
+    const modelFrame = hero ? hero.querySelector('.hero__model-frame') : null;
     const captionEl = document.getElementById('hero-slide-caption');
     const modelLabelEl = document.getElementById('hero-model-label');
-    const modelSlides = hero ? Array.prototype.slice.call(hero.querySelectorAll('.hero__model-slide')) : [];
-    if (!hero || !tabs.length) return;
+    if (!hero || !tabList || !modelFrame) return null;
 
     const moods = {
       gold: hero.querySelector('.hero__mood--gold'),
@@ -1105,13 +1326,27 @@
     let activeIdx = 0;
     let timerId = null;
 
+    function getTabs() {
+      return Array.prototype.slice.call(tabList.querySelectorAll('.hero__slide-tab'));
+    }
+
+    function getModelSlides() {
+      return Array.prototype.slice.call(modelFrame.querySelectorAll('.hero__model-slide'));
+    }
+
     function activateSlide(index) {
+      const tabs = getTabs();
+      const modelSlides = getModelSlides();
+      if (!tabs.length) return;
+
       activeIdx = (index + tabs.length) % tabs.length;
       const tab = tabs[activeIdx];
-      const slideKey = tab.getAttribute('data-slide-target') || 'gold';
+      const slideKey = tab.getAttribute('data-slide-key') || tab.getAttribute('data-slide-target') || 'gold';
+      const moodKey = tab.getAttribute('data-slide-target') || 'gold';
       const captionText = tab.getAttribute('data-slide-caption');
+      const customModelLabel = tab.getAttribute('data-model-label');
 
-      hero.setAttribute('data-hero-slide', slideKey);
+      hero.setAttribute('data-hero-slide', moodKey);
 
       tabs.forEach(function (btn, i) {
         const isActive = i === activeIdx;
@@ -1121,17 +1356,18 @@
 
       Object.keys(moods).forEach(function (key) {
         if (moods[key]) {
-          moods[key].classList.toggle('is-active', key === slideKey);
+          moods[key].classList.toggle('is-active', key === moodKey);
         }
       });
 
-      modelSlides.forEach(function (slide) {
-        const isActive = slide.getAttribute('data-model-slide') === slideKey;
+      modelSlides.forEach(function (slide, idx) {
+        const keyAttr = slide.getAttribute('data-slide-key') || slide.getAttribute('data-model-slide');
+        const isActive = keyAttr ? keyAttr === slideKey : idx === activeIdx;
         slide.classList.toggle('is-active', isActive);
       });
 
       if (modelLabelEl) {
-        modelLabelEl.textContent = MODEL_LABELS[slideKey] || '01 \u00B7 Classic Gold';
+        modelLabelEl.textContent = customModelLabel || MODEL_LABELS[moodKey] || tab.textContent || '01 \u00B7 Classic Gold';
       }
 
       if (captionEl && captionText) {
@@ -1146,20 +1382,91 @@
       }
     }
 
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener('click', function () {
-        stopAutoRotate();
-        activateSlide(i);
+    function setSlides(slidesArray) {
+      const supa = window.MileySupabase;
+      const valid = Array.isArray(slidesArray)
+        ? slidesArray.filter(function (s) {
+            return s && s.imageUrl && (!supa || supa.isSafeMediaUrl(s.imageUrl));
+          })
+        : [];
+      if (!valid.length) return;
+
+      stopAutoRotate();
+      tabList.textContent = '';
+
+      const oldSlides = getModelSlides();
+      oldSlides.forEach(function (el) {
+        if (el.parentNode === modelFrame) modelFrame.removeChild(el);
       });
+
+      const scrim = modelFrame.querySelector('.hero__model-scrim');
+
+      valid.forEach(function (item, i) {
+        const moodKey = item.mood === 'diamond' || item.mood === 'silver' ? item.mood : 'gold';
+        const slideKey = String(item.key || 'slide-' + i);
+
+        const tabBtn = document.createElement('button');
+        tabBtn.type = 'button';
+        tabBtn.className = 'hero__slide-tab' + (i === 0 ? ' is-active' : '');
+        tabBtn.setAttribute('role', 'tab');
+        tabBtn.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+        tabBtn.setAttribute('data-slide-target', moodKey);
+        tabBtn.setAttribute('data-slide-key', slideKey);
+        tabBtn.setAttribute('data-slide-caption', String(item.caption || ''));
+        tabBtn.setAttribute('data-model-label', String(item.modelLabel || item.tabLabel || 'Showcase'));
+        tabBtn.textContent = String(item.tabLabel || 'Showcase');
+        tabList.appendChild(tabBtn);
+
+        const slideDiv = document.createElement('div');
+        slideDiv.className = 'hero__model-slide' + (i === 0 ? ' is-active' : '');
+        slideDiv.setAttribute('data-model-slide', moodKey);
+        slideDiv.setAttribute('data-slide-key', slideKey);
+
+        const img = document.createElement('img');
+        img.src = item.imageUrl.trim();
+        img.alt = String(item.imageAlt || item.modelLabel || item.tabLabel || 'Miley Jewellers showcase');
+        img.className = 'hero__model-img';
+        img.width = 720;
+        img.height = 900;
+        img.loading = i === 0 ? 'eager' : 'lazy';
+        img.decoding = 'async';
+        slideDiv.appendChild(img);
+
+        if (scrim) {
+          modelFrame.insertBefore(slideDiv, scrim);
+        } else {
+          modelFrame.appendChild(slideDiv);
+        }
+      });
+
+      activateSlide(0);
+      startAutoRotate();
+    }
+
+    function startAutoRotate() {
+      stopAutoRotate();
+      if (!prefersReducedMotion.matches && getTabs().length > 1) {
+        timerId = window.setInterval(function () {
+          if (!document.hidden) {
+            activateSlide(activeIdx + 1);
+          }
+        }, 6500);
+      }
+    }
+
+    tabList.addEventListener('click', function (e) {
+      const tab = e.target.closest('.hero__slide-tab');
+      if (!tab) return;
+      const tabs = getTabs();
+      const idx = tabs.indexOf(tab);
+      if (idx >= 0) {
+        stopAutoRotate();
+        activateSlide(idx);
+      }
     });
 
-    if (!prefersReducedMotion.matches) {
-      timerId = window.setInterval(function () {
-        if (!document.hidden) {
-          activateSlide(activeIdx + 1);
-        }
-      }, 6500);
-    }
+    startAutoRotate();
+    return { setSlides: setSlides, activateSlide: activateSlide };
   }
 
   /**
@@ -1223,6 +1530,15 @@
       return row;
     }
 
+    function getItemEstimateOpts(item) {
+      return {
+        fixedPrice: item.fixedPrice || null,
+        makingPct: item.makingPct !== undefined ? item.makingPct : null,
+        basePurity: item.basePurity || null,
+        baseWeight: item.baseWeight || null
+      };
+    }
+
     function computeBagTotals() {
       let metalSum = 0;
       let makingSum = 0;
@@ -1233,7 +1549,7 @@
       bag.forEach(function (item) {
         const q = Math.max(1, parseInt(item.qty, 10) || 1);
         itemCount += q;
-        const est = pricing.calculateEstimate(item.metal, item.purity, item.weight, q);
+        const est = pricing.calculateEstimate(item.metal, item.purity, item.weight, q, getItemEstimateOpts(item));
         metalSum += est.metalValue;
         makingSum += est.makingCharge;
         gstSum += est.gst;
@@ -1466,14 +1782,14 @@
 
         card.appendChild(controls);
 
-        const est = pricing.calculateEstimate(item.metal, item.purity, item.weight, item.qty);
+        const est = pricing.calculateEstimate(item.metal, item.purity, item.weight, item.qty, getItemEstimateOpts(item));
         const priceRow = document.createElement('div');
         priceRow.className = 'order-bag-item__price';
         const leftTxt = document.createElement('span');
         leftTxt.textContent =
           pricing.getPurityLabel(item.metal, item.purity) + ' \u00B7 ' + item.weight + ' g \u00D7 ' + item.qty;
         const rightTxt = document.createElement('span');
-        rightTxt.textContent = 'Est. ' + pricing.formatInr(est.total);
+        rightTxt.textContent = (est.fixedPriceApplied ? '' : 'Est. ') + pricing.formatInr(est.total);
         priceRow.appendChild(leftTxt);
         priceRow.appendChild(rightTxt);
         card.appendChild(priceRow);
@@ -1482,10 +1798,12 @@
       });
 
       const totals = computeBagTotals();
+      const mkPct = pricing.getMakingChargePct ? pricing.getMakingChargePct() : 4;
+      const gstPct = pricing.getGstPct ? pricing.getGstPct() : 3;
       totalsEl.textContent = '';
       totalsEl.appendChild(createCheckoutRow('Metal Value', pricing.formatInr(totals.metalSum), false));
-      totalsEl.appendChild(createCheckoutRow('Indicative Making (4%)', pricing.formatInr(totals.makingSum), false));
-      totalsEl.appendChild(createCheckoutRow('Indicative GST (3%)', pricing.formatInr(totals.gstSum), false));
+      totalsEl.appendChild(createCheckoutRow('Indicative Making (' + mkPct + '%)', pricing.formatInr(totals.makingSum), false));
+      totalsEl.appendChild(createCheckoutRow('Indicative GST (' + gstPct + '%)', pricing.formatInr(totals.gstSum), false));
       totalsEl.appendChild(createCheckoutRow('All-India Insured Dispatch', 'Pan-India Available', false));
       totalsEl.appendChild(createCheckoutRow('Estimated Total', pricing.formatInr(totals.grandSum), true));
     }
@@ -1642,7 +1960,7 @@
         ];
 
         bag.forEach(function (item, idx) {
-          const est = pricing.calculateEstimate(item.metal, item.purity, item.weight, item.qty);
+          const est = pricing.calculateEstimate(item.metal, item.purity, item.weight, item.qty, getItemEstimateOpts(item));
           lines.push(
             (idx + 1) +
               '. ' +
@@ -1654,7 +1972,7 @@
               item.weight +
               ' g | Qty: ' +
               item.qty +
-              ' | Est: ' +
+              ' | Price: ' +
               pricing.formatInr(est.total) +
               (item.giftMessage ? ' | Gift Note: "' + item.giftMessage + '"' : '')
           );
@@ -1662,12 +1980,14 @@
 
         const cartOrderNote = document.getElementById('cart-order-note');
         const extraOrderNote = cartOrderNote && cartOrderNote.value ? cartOrderNote.value.trim() : '';
+        const mkPct = pricing.getMakingChargePct ? pricing.getMakingChargePct() : 4;
+        const gstPct = pricing.getGstPct ? pricing.getGstPct() : 3;
 
         lines.push('');
         lines.push('Metal Value Subtotal: ' + pricing.formatInr(totals.metalSum));
-        lines.push('Making Charges (From 4% indicative): ' + pricing.formatInr(totals.makingSum));
-        lines.push('Indicative GST (3%): ' + pricing.formatInr(totals.gstSum));
-        lines.push('Estimated Total (Indicative): ' + pricing.formatInr(totals.grandSum));
+        lines.push('Making Charges (From ' + mkPct + '%): ' + pricing.formatInr(totals.makingSum));
+        lines.push('Indicative GST (' + gstPct + '%): ' + pricing.formatInr(totals.gstSum));
+        lines.push('Estimated Total: ' + pricing.formatInr(totals.grandSum));
         lines.push('Delivery / Payment Mode: ' + payMode);
         if (extraOrderNote) {
           lines.push('Order / Offer Note: ' + extraOrderNote);
@@ -1734,18 +2054,20 @@
       if (purityLabelEl) {
         purityLabelEl.textContent = configState.metal === 'silver' ? 'Silver Percentage' : 'Gold Karat Purity';
       }
-      const defs =
-        configState.metal === 'silver'
-          ? [
-              { value: '80%', text: '80% Silver' },
-              { value: '92.5%', text: '92.5% Sterling' },
-              { value: '99.9%', text: '99.9% Fine' }
-            ]
-          : [
-              { value: '18K', text: '18K (75%)' },
-              { value: '22K', text: '22K (91.6%)' },
-              { value: '24K', text: '24K (99.9%)' }
-            ];
+      const opts = pricing.getPurityOptions(configState.metal);
+      if (opts.indexOf(configState.purity) === -1 && opts.length) {
+        configState.purity = opts[0];
+      }
+      const defs = opts.map(function (val) {
+        if (configState.metal === 'silver') {
+          return {
+            value: val,
+            text: val === '92.5%' ? '92.5% Sterling' : val === '99.9%' ? '99.9% Fine' : val + ' Silver'
+          };
+        }
+        const pctLabel = val === '18K' ? '18K (75%)' : val === '22K' ? '22K (91.6%)' : val === '24K' ? '24K (99.9%)' : val;
+        return { value: val, text: pctLabel };
+      });
 
       defs.forEach(function (def) {
         const btn = document.createElement('button');
@@ -1938,13 +2260,15 @@
       }
 
       if (cartSummaryRowsEl) {
+        const mkPct = pricing.getMakingChargePct ? pricing.getMakingChargePct() : 4;
+        const gstPct = pricing.getGstPct ? pricing.getGstPct() : 3;
         cartSummaryRowsEl.textContent = '';
         cartSummaryRowsEl.appendChild(createSummaryLine('Metal Value (All Items)', pricing.formatInr(totals.metalSum), false));
-        cartSummaryRowsEl.appendChild(createSummaryLine('Making Charges (From 4% indicative)', pricing.formatInr(totals.makingSum), false));
-        cartSummaryRowsEl.appendChild(createSummaryLine('Indicative GST (3%)', pricing.formatInr(totals.gstSum), false));
+        cartSummaryRowsEl.appendChild(createSummaryLine('Making Charges (From ' + mkPct + '%)', pricing.formatInr(totals.makingSum), false));
+        cartSummaryRowsEl.appendChild(createSummaryLine('Indicative GST (' + gstPct + '%)', pricing.formatInr(totals.gstSum), false));
         cartSummaryRowsEl.appendChild(createSummaryLine('Sub Total', pricing.formatInr(totals.metalSum + totals.makingSum + totals.gstSum), false));
         cartSummaryRowsEl.appendChild(createSummaryLine('All-India Insured Delivery', 'Pan-India Available', false));
-        cartSummaryRowsEl.appendChild(createSummaryLine('TOTAL (Incl. indicative taxes)', pricing.formatInr(totals.grandSum), true));
+        cartSummaryRowsEl.appendChild(createSummaryLine('TOTAL (Incl. taxes)', pricing.formatInr(totals.grandSum), true));
       }
 
       if (!bag.length) {
@@ -1981,7 +2305,7 @@
         const card = document.createElement('article');
         card.className = 'cart-item-card';
 
-        const est = pricing.calculateEstimate(item.metal, item.purity, item.weight, item.qty);
+        const est = pricing.calculateEstimate(item.metal, item.purity, item.weight, item.qty, getItemEstimateOpts(item));
         const main = document.createElement('div');
         main.className = 'cart-item-card__main';
 
@@ -2329,7 +2653,14 @@
 
       function updatePdpBreakdown() {
         if (!activeProduct) return;
-        const est = pricing.calculateEstimate(pdpState.metal, pdpState.purity, pdpState.weight, pdpState.qty);
+        const basePurity = pricing.normalizePurity(pdpState.metal, activeProduct.purity);
+        const baseWeight = pricing.parseWeightGrams(activeProduct.weight);
+        const est = pricing.calculateEstimate(pdpState.metal, pdpState.purity, pdpState.weight, pdpState.qty, {
+          fixedPrice: activeProduct.fixedPrice || null,
+          makingPct: activeProduct.makingChargePct !== undefined ? activeProduct.makingChargePct : null,
+          basePurity: basePurity,
+          baseWeight: baseWeight
+        });
         const purityLabel = pricing.getPurityLabel(pdpState.metal, pdpState.purity);
         const totalFormatted = pricing.formatInr(est.total);
 
@@ -2337,12 +2668,30 @@
         if (barPrice) barPrice.textContent = totalFormatted;
         if (qtyVal) qtyVal.textContent = String(pdpState.qty);
         if (calcPurity) calcPurity.textContent = purityLabel;
-        if (calcRate) calcRate.textContent = pricing.formatInr(est.ratePerGram) + ' / g';
+        if (calcRate) {
+          calcRate.textContent = est.fixedPriceApplied
+            ? pricing.formatInr(est.total / Math.max(1, pdpState.qty)) + ' (Fixed)'
+            : pricing.formatInr(est.ratePerGram) + ' / g';
+        }
         if (calcSpec) calcSpec.textContent = pdpState.weight + ' g \u00D7 ' + pdpState.qty;
         if (calcMetal) calcMetal.textContent = pricing.formatInr(est.metalValue);
         if (calcMaking) calcMaking.textContent = pricing.formatInr(est.makingCharge);
         if (calcGst) calcGst.textContent = pricing.formatInr(est.gst);
         if (calcTotal) calcTotal.textContent = totalFormatted;
+
+        const pdpTaxNote = document.getElementById('pdp-tax-note');
+        const pdpMakingLbl = document.getElementById('pdp-making-label');
+        const pdpGstLbl = document.getElementById('pdp-gst-label');
+        if (pdpTaxNote) {
+          pdpTaxNote.textContent =
+            (est.fixedPriceApplied ? 'Fixed price incl. ' : 'Est. total incl. ') +
+            est.makingChargePct +
+            '% making & ' +
+            est.gstPct +
+            '% GST';
+        }
+        if (pdpMakingLbl) pdpMakingLbl.textContent = 'Making Charges (' + est.makingChargePct + '%)';
+        if (pdpGstLbl) pdpGstLbl.textContent = 'GST (' + est.gstPct + '%)';
 
         if (waLink) {
           const noteText = noteInput && noteInput.value ? noteInput.value.trim() : '';
@@ -2416,12 +2765,28 @@
         updatePdpBreakdown();
       }
 
-      try {
-        const res = await fetch('data/products.json', { headers: { Accept: 'application/json' } });
-        const payload = await res.json();
-        catalog = Array.isArray(payload) ? payload : payload && Array.isArray(payload.products) ? payload.products : [];
-      } catch (_err) {
-        catalog = [];
+      function populateCatalogPicker(list, selectedId) {
+        if (!picker || !Array.isArray(list)) return;
+        picker.textContent = '';
+        list.forEach(function (item) {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.name + ' (' + item.category + ' \u00B7 ' + item.weight + ')';
+          if (selectedId && item.id === selectedId) opt.selected = true;
+          picker.appendChild(opt);
+        });
+      }
+
+      if (window.MileyProducts && window.MileyProducts.isExternalCatalogActive()) {
+        catalog = window.MileyProducts.getCatalog();
+      } else {
+        try {
+          const res = await fetch('data/products.json', { headers: { Accept: 'application/json' } });
+          const payload = await res.json();
+          catalog = Array.isArray(payload) ? payload : payload && Array.isArray(payload.products) ? payload.products : [];
+        } catch (_err) {
+          catalog = [];
+        }
       }
 
       if (!catalog.length) {
@@ -2446,14 +2811,7 @@
       });
 
       if (picker) {
-        picker.textContent = '';
-        catalog.forEach(function (item) {
-          const opt = document.createElement('option');
-          opt.value = item.id;
-          opt.textContent = item.name + ' (' + item.category + ' \u00B7 ' + item.weight + ')';
-          if (matched && item.id === matched.id) opt.selected = true;
-          picker.appendChild(opt);
-        });
+        populateCatalogPicker(catalog, matched ? matched.id : catalog[0].id);
         picker.addEventListener('change', function () {
           const chosen = catalog.find(function (it) {
             return it.id === picker.value;
@@ -2469,6 +2827,18 @@
       }
 
       setActiveProduct(matched || catalog[0]);
+
+      document.addEventListener('miley:catalogready', function (e) {
+        if (!Array.isArray(e.detail) || !e.detail.length) return;
+        catalog = e.detail;
+        const currentId = (activeProduct && activeProduct.id) || requestedId;
+        const nextMatch =
+          catalog.find(function (item) {
+            return item.id === currentId;
+          }) || catalog[0];
+        populateCatalogPicker(catalog, nextMatch.id);
+        setActiveProduct(nextMatch);
+      });
 
       if (weightInput) {
         weightInput.addEventListener('input', function () {
@@ -2527,6 +2897,10 @@
             purity: pdpState.purity,
             weight: pdpState.weight,
             qty: pdpState.qty,
+            fixedPrice: activeProduct.fixedPrice || null,
+            makingPct: activeProduct.makingChargePct !== undefined ? activeProduct.makingChargePct : null,
+            basePurity: pricing.normalizePurity(pdpState.metal, activeProduct.purity),
+            baseWeight: pricing.parseWeightGrams(activeProduct.weight),
             image: activeProduct.image || '',
             hoverImage: activeProduct.hoverImage || '',
             note: noteText || (activeProduct.category ? activeProduct.category + ' Collection' : '')
@@ -2553,7 +2927,10 @@
         });
       }
 
-      document.addEventListener('miley:ratesready', updatePdpBreakdown);
+      document.addEventListener('miley:ratesready', function () {
+        renderPdpPurityControls();
+        updatePdpBreakdown();
+      });
     }
 
     renderPurityPills();
@@ -2562,7 +2939,34 @@
     renderCartPage();
     initProductDetailPage();
 
+    document.addEventListener('miley:catalogready', function (e) {
+      if (!Array.isArray(e.detail) || !e.detail.length) return;
+      let changed = false;
+      bag = bag.map(function (bagItem) {
+        const fresh = e.detail.find(function (p) {
+          return p.id === bagItem.id;
+        });
+        if (!fresh) return bagItem;
+        changed = true;
+        return Object.assign({}, bagItem, {
+          name: fresh.name,
+          image: fresh.image || bagItem.image,
+          hoverImage: fresh.hoverImage || bagItem.hoverImage,
+          fixedPrice: fresh.fixedPrice || null,
+          makingPct: fresh.makingChargePct !== undefined ? fresh.makingChargePct : null,
+          basePurity: pricing.normalizePurity(bagItem.metal, fresh.purity),
+          baseWeight: pricing.parseWeightGrams(fresh.weight)
+        });
+      });
+      if (changed) {
+        saveBag(bag);
+        renderBag();
+        renderCartPage();
+      }
+    });
+
     document.addEventListener('miley:ratesready', function () {
+      renderPurityPills();
       updateConfigurator();
       renderBag();
       renderCartPage();
@@ -2577,7 +2981,7 @@
     lenisInstance = initSmoothScroll();
     initStickyHeader();
     initMobileDrawer();
-    initHeroSlides();
+    heroController = initHeroSlides();
     initOrderSystem();
     initAnchorLinks();
     initLiveRates();

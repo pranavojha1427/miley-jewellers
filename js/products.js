@@ -8,16 +8,22 @@
   const WHATSAPP_NUMBER = '918250404335';
   const DATA_URL = 'data/products.json';
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const GOLD_PURITIES = ['18K', '22K', '24K'];
-  const SILVER_PURITIES = ['80%', '92.5%', '99.9%'];
+  const DEFAULT_GOLD_PURITIES = ['18K', '22K', '24K'];
+  const DEFAULT_SILVER_PURITIES = ['80%', '92.5%', '99.9%'];
   const DEFAULT_RATES = {
     gold24k: 12704,
     gold22k: 11645,
     gold18k: 9528,
     silver: 175,
+    makingChargePct: 4,
+    gstPct: 3,
+    goldPurities: DEFAULT_GOLD_PURITIES,
+    silverPercentages: DEFAULT_SILVER_PURITIES,
     lastUpdated: '1 Dec 2026'
   };
   const cardUpdaters = [];
+  let activeCatalog = [];
+  let catalogLoaded = false;
 
   function parseWeightGrams(weightText) {
     const match = String(weightText || '').match(/(\d+(?:\.\d+)?)/);
@@ -32,19 +38,37 @@
 
   function normalizePurity(metal, rawPurity) {
     const m = normalizeMetal(metal);
-    const p = String(rawPurity || '').toLowerCase();
+    const p = String(rawPurity || '').trim();
+    const low = p.toLowerCase();
     if (m === 'silver') {
-      if (p.indexOf('999') !== -1 || p.indexOf('99.9') !== -1) return '99.9%';
-      if (p.indexOf('80') !== -1) return '80%';
+      if (low.indexOf('999') !== -1 || low.indexOf('99.9') !== -1) return '99.9%';
+      if (low.indexOf('925') !== -1 || low.indexOf('92.5') !== -1) return '92.5%';
+      const pctMatch = p.match(/(\d+(?:\.\d+)?)\s*%/);
+      if (pctMatch) return pctMatch[1] + '%';
+      const numMatch = p.match(/^(\d+(?:\.\d+)?)$/);
+      if (numMatch) return numMatch[1] + '%';
+      if (low.indexOf('80') !== -1) return '80%';
       return '92.5%';
     }
-    if (p.indexOf('18') !== -1) return '18K';
-    if (p.indexOf('24') !== -1) return '24K';
+    const karatMatch = p.match(/(\d{1,2})\s*[kK]/);
+    if (karatMatch) return karatMatch[1] + 'K';
+    if (low.indexOf('18') !== -1) return '18K';
+    if (low.indexOf('24') !== -1) return '24K';
     return '22K';
   }
 
   function getPurityOptions(metal) {
-    return normalizeMetal(metal) === 'silver' ? SILVER_PURITIES : GOLD_PURITIES;
+    const r = window.MileyRates || DEFAULT_RATES;
+    if (normalizeMetal(metal) === 'silver') {
+      if (Array.isArray(r.silverPercentages) && r.silverPercentages.length) {
+        return r.silverPercentages;
+      }
+      return DEFAULT_SILVER_PURITIES;
+    }
+    if (Array.isArray(r.goldPurities) && r.goldPurities.length) {
+      return r.goldPurities;
+    }
+    return DEFAULT_GOLD_PURITIES;
   }
 
   function getPurityLabel(metal, purity) {
@@ -52,12 +76,26 @@
     const norm = normalizePurity(m, purity);
     if (m === 'silver') {
       if (norm === '99.9%') return '99.9% Fine Silver';
-      if (norm === '80%') return '80% Silver';
-      return '92.5% Sterling Silver';
+      if (norm === '92.5%') return '92.5% Sterling Silver';
+      return norm + ' Silver';
     }
-    if (norm === '18K') return '18K Gold';
-    if (norm === '24K') return '24K Gold';
-    return '22K Gold';
+    return norm + ' Gold';
+  }
+
+  function getMakingChargePct(overridePct) {
+    const custom = Number(overridePct);
+    if (Number.isFinite(custom) && custom >= 0 && overridePct !== null && overridePct !== '') {
+      return custom;
+    }
+    const r = window.MileyRates || DEFAULT_RATES;
+    const globalPct = Number(r.makingChargePct);
+    return Number.isFinite(globalPct) && globalPct >= 0 ? globalPct : DEFAULT_RATES.makingChargePct;
+  }
+
+  function getGstPct() {
+    const r = window.MileyRates || DEFAULT_RATES;
+    const pct = Number(r.gstPct);
+    return Number.isFinite(pct) && pct >= 0 ? pct : DEFAULT_RATES.gstPct;
   }
 
   function getRatePerGram(metal, purity, ratesInput) {
@@ -66,33 +104,71 @@
     const norm = normalizePurity(m, purity);
     if (m === 'silver') {
       const fineSilver = Number(r.silver) > 0 ? Number(r.silver) : DEFAULT_RATES.silver;
-      if (norm === '99.9%') return Math.round(fineSilver);
-      if (norm === '80%') return Math.round(fineSilver * 0.8);
-      return Math.round(fineSilver * 0.925);
+      const pctMatch = norm.match(/(\d+(?:\.\d+)?)/);
+      const pct = pctMatch ? parseFloat(pctMatch[1]) : 92.5;
+      return Math.round(fineSilver * (Math.min(100, Math.max(1, pct)) / 100));
     }
     const g24 = Number(r.gold24k) > 0 ? Number(r.gold24k) : DEFAULT_RATES.gold24k;
     const g22 = Number(r.gold22k) > 0 ? Number(r.gold22k) : DEFAULT_RATES.gold22k;
     const g18 = Number(r.gold18k) > 0 ? Number(r.gold18k) : Math.round(g24 * (18 / 24));
     if (norm === '24K') return Math.round(g24);
+    if (norm === '22K') return Math.round(g22);
     if (norm === '18K') return Math.round(g18);
-    return Math.round(g22);
+    const karatMatch = norm.match(/(\d{1,2})/);
+    const kVal = karatMatch ? parseInt(karatMatch[1], 10) : 22;
+    return Math.round(g24 * (Math.min(24, Math.max(1, kVal)) / 24));
   }
 
-  function calculateEstimate(metal, purity, weightGrams, qty, ratesInput) {
+  function calculateEstimate(metal, purity, weightGrams, qty, options) {
     const w = Math.max(0.5, Number(weightGrams) || 10);
     const q = Math.max(1, parseInt(qty, 10) || 1);
-    const ratePerGram = getRatePerGram(metal, purity, ratesInput);
+    const opts = options && typeof options === 'object' ? options : {};
+    const ratesArg = opts.rates || (opts.gold22k || opts.gold24k || opts.silver ? opts : null);
+    const makingPct = getMakingChargePct(opts.makingPct);
+    const gstPct = getGstPct();
+
+    const rawFixed = Number(opts.fixedPrice);
+    const hasFixed = Number.isFinite(rawFixed) && rawFixed > 0;
+    const basePurityNorm = opts.basePurity ? normalizePurity(metal, opts.basePurity) : null;
+    const activePurityNorm = normalizePurity(metal, purity);
+    const samePurity = !basePurityNorm || activePurityNorm === basePurityNorm;
+    const sameWeight = !Number.isFinite(Number(opts.baseWeight)) || Math.abs(w - Number(opts.baseWeight)) < 0.01;
+
+    if (hasFixed && samePurity && sameWeight) {
+      const total = Math.round(rawFixed * q);
+      const preTax = Math.round(total / (1 + gstPct / 100));
+      const gst = total - preTax;
+      const metalValue = Math.round(preTax / (1 + makingPct / 100));
+      const makingCharge = preTax - metalValue;
+      return {
+        fixedPriceApplied: true,
+        ratePerGram: Math.round(metalValue / (w * q)),
+        weightGrams: w,
+        qty: q,
+        metalValue: metalValue,
+        makingCharge: makingCharge,
+        makingChargePct: makingPct,
+        gst: gst,
+        gstPct: gstPct,
+        total: total
+      };
+    }
+
+    const ratePerGram = getRatePerGram(metal, purity, ratesArg);
     const metalValue = Math.round(ratePerGram * w * q);
-    const makingCharge = Math.round(metalValue * 0.04);
-    const gst = Math.round((metalValue + makingCharge) * 0.03);
+    const makingCharge = Math.round(metalValue * (makingPct / 100));
+    const gst = Math.round((metalValue + makingCharge) * (gstPct / 100));
     const total = metalValue + makingCharge + gst;
     return {
+      fixedPriceApplied: false,
       ratePerGram: ratePerGram,
       weightGrams: w,
       qty: q,
       metalValue: metalValue,
       makingCharge: makingCharge,
+      makingChargePct: makingPct,
       gst: gst,
+      gstPct: gstPct,
       total: total
     };
   }
@@ -107,6 +183,8 @@
     normalizePurity: normalizePurity,
     getPurityOptions: getPurityOptions,
     getPurityLabel: getPurityLabel,
+    getMakingChargePct: getMakingChargePct,
+    getGstPct: getGstPct,
     getRatePerGram: getRatePerGram,
     calculateEstimate: calculateEstimate,
     formatInr: formatInr,
@@ -319,8 +397,15 @@
 
     const metalType = normalizeMetal(product.metal || product.category);
     const weightGrams = parseWeightGrams(product.weight);
-    const purityOptions = getPurityOptions(metalType);
-    let selectedPurity = normalizePurity(metalType, product.purity);
+    const basePurity = normalizePurity(metalType, product.purity);
+    let selectedPurity = basePurity;
+    const productFixedPrice = Number(product.fixedPrice) > 0 ? Math.round(Number(product.fixedPrice)) : null;
+    const productMakingPct =
+      product.makingChargePct !== null &&
+      product.makingChargePct !== undefined &&
+      Number.isFinite(Number(product.makingChargePct))
+        ? Number(product.makingChargePct)
+        : null;
 
     const productHref = 'product?id=' + encodeURIComponent(product.id || '');
 
@@ -395,20 +480,29 @@
       (metalType === 'silver' ? 'Silver percentage for ' : 'Gold purity for ') + (product.name || 'piece')
     );
 
-    const pillButtons = [];
-    purityOptions.forEach(function (opt) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'purity-pill' + (opt === selectedPurity ? ' is-selected' : '');
-      btn.textContent = opt;
-      btn.setAttribute('aria-pressed', opt === selectedPurity ? 'true' : 'false');
-      btn.addEventListener('click', function () {
-        selectedPurity = opt;
-        updateCardPricing();
+    let pillButtons = [];
+    function rebuildPurityPills() {
+      const purityOptions = getPurityOptions(metalType).slice();
+      if (purityOptions.indexOf(selectedPurity) === -1) {
+        purityOptions.unshift(selectedPurity);
+      }
+      purityGroup.textContent = '';
+      pillButtons = [];
+      purityOptions.forEach(function (opt) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'purity-pill' + (opt === selectedPurity ? ' is-selected' : '');
+        btn.textContent = opt;
+        btn.setAttribute('aria-pressed', opt === selectedPurity ? 'true' : 'false');
+        btn.addEventListener('click', function () {
+          selectedPurity = opt;
+          updateCardPricing();
+        });
+        pillButtons.push({ value: opt, el: btn });
+        purityGroup.appendChild(btn);
       });
-      pillButtons.push({ value: opt, el: btn });
-      purityGroup.appendChild(btn);
-    });
+    }
+    rebuildPurityPills();
 
     purityBox.appendChild(purityGroup);
     body.appendChild(purityBox);
@@ -440,6 +534,10 @@
             purity: selectedPurity,
             weight: weightGrams,
             qty: 1,
+            fixedPrice: productFixedPrice,
+            makingPct: productMakingPct,
+            basePurity: basePurity,
+            baseWeight: weightGrams,
             image: product.image || '',
             hoverImage: product.hoverImage || '',
             note: product.category ? product.category + ' Collection' : ''
@@ -490,6 +588,7 @@
     body.appendChild(actions);
 
     function updateCardPricing() {
+      rebuildPurityPills();
       pillButtons.forEach(function (item) {
         const active = item.value === selectedPurity;
         item.el.classList.toggle('is-selected', active);
@@ -500,13 +599,33 @@
         purityMetaVal.textContent = getPurityLabel(metalType, selectedPurity);
       }
 
-      const est = calculateEstimate(metalType, selectedPurity, weightGrams, 1);
-      price.textContent = 'Est. ' + formatInr(est.total) + ' (' + selectedPurity + ')';
-      estimateNote.textContent =
-        weightGrams +
-        ' g at ' +
-        formatInr(est.ratePerGram) +
-        '/g + 4% indicative making & 3% GST';
+      const est = calculateEstimate(metalType, selectedPurity, weightGrams, 1, {
+        fixedPrice: productFixedPrice,
+        makingPct: productMakingPct,
+        basePurity: basePurity,
+        baseWeight: weightGrams
+      });
+      if (est.fixedPriceApplied) {
+        price.textContent = formatInr(est.total) + ' (' + selectedPurity + ')';
+        estimateNote.textContent =
+          weightGrams +
+          ' g \u00B7 Fixed showroom price (incl. ' +
+          est.makingChargePct +
+          '% making & ' +
+          est.gstPct +
+          '% GST)';
+      } else {
+        price.textContent = 'Est. ' + formatInr(est.total) + ' (' + selectedPurity + ')';
+        estimateNote.textContent =
+          weightGrams +
+          ' g at ' +
+          formatInr(est.ratePerGram) +
+          '/g + ' +
+          est.makingChargePct +
+          '% making & ' +
+          est.gstPct +
+          '% GST';
+      }
 
       cta.href = buildWhatsAppUrl(product, selectedPurity);
     }
@@ -584,12 +703,72 @@
   }
 
   /**
-   * Fetch products.json and populate #featured-grid.
+   * Render product cards into #featured-grid from the supplied catalog array.
    */
-  async function loadFeaturedProducts() {
+  function renderFeaturedGrid(rawItems) {
     const grid = document.getElementById('featured-grid');
     if (!grid) return;
 
+    const categoryFilter = (grid.getAttribute('data-category') || '').trim().toLowerCase();
+    const featuredOnly = grid.getAttribute('data-featured') === 'true';
+    const limitAttr = parseInt(grid.getAttribute('data-limit') || '', 10);
+
+    let items = Array.isArray(rawItems) ? rawItems.slice() : [];
+    if (categoryFilter) {
+      items = items.filter(function (item) {
+        return String(item.category || '').trim().toLowerCase() === categoryFilter;
+      });
+    } else if (featuredOnly) {
+      const featured = items.filter(function (item) {
+        return item.featured === true;
+      });
+      if (featured.length) {
+        items = featured;
+      }
+    }
+
+    if (!Number.isNaN(limitAttr) && limitAttr > 0) {
+      items = items.slice(0, limitAttr);
+    }
+
+    if (!items.length) {
+      renderProductsFallback(grid);
+      grid.setAttribute('aria-busy', 'false');
+      return;
+    }
+
+    cardUpdaters.length = 0;
+    const fragment = document.createDocumentFragment();
+    items.forEach(function (item) {
+      fragment.appendChild(createProductCard(item));
+    });
+
+    grid.textContent = '';
+    grid.appendChild(fragment);
+    grid.setAttribute('aria-busy', 'false');
+    syncCarouselKeyboardAccess(grid);
+
+    if (window.MileyAnimations && typeof window.MileyAnimations.revealProducts === 'function') {
+      window.MileyAnimations.revealProducts(grid);
+    }
+  }
+
+  /**
+   * Replace catalog data from live Supabase feed and re-render grids.
+   */
+  function applyExternalCatalog(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    activeCatalog = items.slice();
+    catalogLoaded = true;
+    renderFeaturedGrid(activeCatalog);
+    document.dispatchEvent(new CustomEvent('miley:catalogready', { detail: activeCatalog }));
+  }
+
+  /**
+   * Fetch products.json fallback and populate #featured-grid unless live Supabase already populated it.
+   */
+  async function loadFeaturedProducts() {
+    const grid = document.getElementById('featured-grid');
     try {
       const response = await fetch(DATA_URL, { headers: { Accept: 'application/json' } });
       if (!response.ok) {
@@ -598,53 +777,29 @@
 
       const payload = await response.json();
       const rawItems = Array.isArray(payload) ? payload : payload && Array.isArray(payload.products) ? payload.products : [];
-
-      const categoryFilter = (grid.getAttribute('data-category') || '').trim().toLowerCase();
-      const featuredOnly = grid.getAttribute('data-featured') === 'true';
-      const limitAttr = parseInt(grid.getAttribute('data-limit') || '', 10);
-
-      let items = rawItems;
-      if (categoryFilter) {
-        items = items.filter(function (item) {
-          return String(item.category || '').trim().toLowerCase() === categoryFilter;
-        });
-      } else if (featuredOnly) {
-        const featured = items.filter(function (item) {
-          return item.featured === true;
-        });
-        if (featured.length) {
-          items = featured;
-        }
-      }
-
-      if (!Number.isNaN(limitAttr) && limitAttr > 0) {
-        items = items.slice(0, limitAttr);
-      }
-
-      if (!items.length) {
-        renderProductsFallback(grid);
-        grid.setAttribute('aria-busy', 'false');
-        return;
-      }
-
-      const fragment = document.createDocumentFragment();
-      items.forEach(function (item) {
-        fragment.appendChild(createProductCard(item));
-      });
-
-      grid.textContent = '';
-      grid.appendChild(fragment);
-      grid.setAttribute('aria-busy', 'false');
-      syncCarouselKeyboardAccess(grid);
-
-      if (window.MileyAnimations && typeof window.MileyAnimations.revealProducts === 'function') {
-        window.MileyAnimations.revealProducts(grid);
+      if (!catalogLoaded && rawItems.length) {
+        activeCatalog = rawItems;
+        if (grid) renderFeaturedGrid(activeCatalog);
+        document.dispatchEvent(new CustomEvent('miley:catalogready', { detail: activeCatalog }));
       }
     } catch (_err) {
-      renderProductsFallback(grid);
-      grid.setAttribute('aria-busy', 'false');
+      if (grid && !catalogLoaded) {
+        renderProductsFallback(grid);
+        grid.setAttribute('aria-busy', 'false');
+      }
     }
   }
+
+  window.MileyProducts = {
+    getCatalog: function () {
+      return activeCatalog.slice();
+    },
+    isExternalCatalogActive: function () {
+      return catalogLoaded;
+    },
+    applyExternalCatalog: applyExternalCatalog,
+    renderFeaturedGrid: renderFeaturedGrid
+  };
 
   document.addEventListener('DOMContentLoaded', loadFeaturedProducts);
 })();

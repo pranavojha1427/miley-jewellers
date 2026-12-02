@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Owner Studio | Miley Jewellers Durgapur</title>
+  <meta name="theme-color" content="#0F2A22">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#admin-main">Skip to owner studio</a>
+
+  <header class="site-header admin-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="./" aria-label="Miley Jewellers storefront">
+        <span class="logo-frame brand__logo-frame">
+          <img src="assets/logo.png" alt="Miley Jewellers" width="1024" height="1024" class="logo-frame__img" decoding="async">
+        </span>
+      </a>
+
+      <div class="admin-header__badge">Owner Studio</div>
+
+      <div class="site-header__actions">
+        <a class="btn btn--outline-light admin-header__view" href="./" target="_blank" rel="noopener noreferrer">
+          <span>View Storefront</span>
+        </a>
+        <button type="button" class="btn btn--gold admin-header__signout" id="admin-signout-btn" hidden>
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="admin-main" class="admin-shell">
+    <div class="container">
+      <!-- Status Toast / Alert Bar -->
+      <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+
+      <!-- 1. Owner Sign-In View -->
+      <section id="admin-login-view" class="admin-login-wrap" aria-labelledby="admin-login-title">
+        <div class="admin-login-card">
+          <p class="eyebrow">Private Access &middot; Miley Jewellers</p>
+          <h1 id="admin-login-title" class="admin-login-card__title">Owner Studio Login</h1>
+          <p class="admin-login-card__lead">
+            Sign in with your authorized owner email and password to update jewel names, photos, Bridal Highlights, fixed prices, making charges, percentages, gallery, and showcase photo.
+          </p>
+
+          <form id="admin-login-form" class="enquiry-form" novalidate>
+            <div class="form-field">
+              <label class="form-label" for="admin-email">Owner Email</label>
+              <input class="form-control" id="admin-email" type="email" autocomplete="username" required placeholder="Enter owner email">
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="admin-password">Password</label>
+              <input class="form-control" id="admin-password" type="password" autocomplete="current-password" required placeholder="Enter password">
+            </div>
+
+            <p id="admin-auth-error" class="admin-alert admin-alert--error" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn--gold btn--full" id="admin-login-submit">
+              Sign In to Studio
+            </button>
+          </form>
+
+          <details class="admin-setup-help">
+            <summary>First-time database setup guide</summary>
+            <ol class="admin-setup-list">
+              <li>Open your Supabase SQL Editor for project <code>jdtoxltbsjxnyibllofk</code> and run <code>supabase/setup.sql</code> with the owner&rsquo;s email added to <code>public.shop_owners</code>.</li>
+              <li>In Supabase Authentication &rarr; Users, create that owner email + password with <strong>Auto Confirm User</strong> checked.</li>
+              <li>Sign in here to manage items or click <strong>Import Website Catalog</strong> to load existing data in one click.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
+
+      <!-- 2. Authenticated Owner Dashboard -->
+      <section id="admin-dashboard-view" class="admin-dashboard" hidden aria-label="Owner Studio Dashboard">
+        <div class="admin-topbar">
+          <div>
+            <p class="eyebrow">Signed in as <span id="admin-owner-email">Owner</span></p>
+            <h1 class="admin-dashboard__title">Storefront Studio</h1>
+          </div>
+          <div class="admin-topbar__actions">
+            <button type="button" class="btn btn--outline-dark" id="admin-refresh-btn">Refresh Data</button>
+          </div>
+        </div>
+
+        <!-- One-time DB Schema Warning OR Initial Data Import Banner -->
+        <div id="admin-schema-warning" class="admin-banner admin-banner--warn" hidden>
+          <div>
+            <strong>Database tables not found yet in Supabase.</strong>
+            <p>Run <code>supabase/setup.sql</code> once in your Supabase SQL Editor, then click <strong>Refresh Data</strong>.</p>
+          </div>
+        </div>
+
+        <div id="admin-seed-banner" class="admin-banner admin-banner--gold" hidden>
+          <div>
+            <strong>Your Supabase database is connected and empty.</strong>
+            <p>Import all existing Gold, Silver, Bridal &amp; Daily Wear pieces, current Durgapur rates, Hero slides, Gallery frames, and your Showcase portrait in one click.</p>
+          </div>
+          <button type="button" class="btn btn--gold" id="admin-seed-btn">Import Website Data Now</button>
+        </div>
+
+        <!-- Section Navigation Tabs (Strictly scoped to owner-editable content) -->
+        <nav class="admin-tabs" role="tablist" aria-label="Editable storefront sections">
+          <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-admin-tab="products">Jewellery &amp; Bridal</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="hero">Hero &amp; Bridal Highlights</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="rates">Rates, Making &amp; %</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="gallery">Miley Gallery</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="story">Showcase Photo</button>
+        </nav>
+
+        <!-- TAB 1: Jewellery & Bridal Products -->
+        <div class="admin-panel" id="admin-panel-products" role="tabpanel">
+          <div class="admin-panel__head">
+            <div class="admin-filter-pills" role="group" aria-label="Filter items by category">
+              <button type="button" class="order-choice-pill is-selected" data-cat-filter="All">All</button>
+              <button type="button" class="order-choice-pill" data-cat-filter="Bridal">Bridal</button>
+              <button type="button" class="order-choice-pill" data-cat-filter="Gold">Gold</button>
+              <button type="button" class="order-choice-pill" data-cat-filter="Silver">Silver</button>
+              <button type="button" class="order-choice-pill" data-cat-filter="Daily Wear">Daily Wear</button>
+            </div>
+            <button type="button" class="btn btn--gold" id="admin-add-product-btn">+ Add New Jewel</button>
+          </div>
+
+          <!-- Inline Product Add / Edit Drawer Card -->
+          <div id="admin-product-editor" class="admin-editor-card" hidden>
+            <div class="admin-editor-card__head">
+              <h2 id="admin-editor-heading">Add Jewellery Piece</h2>
+              <button type="button" class="order-bag-item__remove" id="admin-editor-cancel-top">Close</button>
+            </div>
+
+            <form id="admin-product-form" class="admin-form-grid">
+              <input type="hidden" id="adm-p-id">
+
+              <div class="form-field admin-form-grid__full">
+                <label class="form-label" for="adm-p-name">Jewel Name *</label>
+                <input class="form-control" id="adm-p-name" type="text" required placeholder="e.g. Royal Temple Bridal Haar Set">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-p-category">Collection</label>
+                <select class="form-control form-control--select" id="adm-p-category">
+                  <option value="Bridal">Bridal</option>
+                  <option value="Gold">Gold</option>
+                  <option value="Silver">Silver</option>
+                  <option value="Daily Wear">Daily Wear</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-p-metal">Metal</label>
+                <select class="form-control form-control--select" id="adm-p-metal">
+                  <option value="Gold">Gold</option>
+                  <option value="Silver">Silver</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-p-fixed-price">Fixed Price (&#8377;)</label>
+                <input class="form-control" id="adm-p-fixed-price" type="number" min="0" step="1" placeholder="e.g. 245000 (leave blank for daily rate)">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-p-making">Item Making Charge % (optional)</label>
+                <input class="form-control" id="adm-p-making" type="number" min="0" max="50" step="0.1" placeholder="Inherits global making %">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-p-weight">Net Weight</label>
+                <input class="form-control" id="adm-p-weight" type="text" required placeholder="e.g. 24.5 g">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-p-purity">Purity / Silver %</label>
+                <input class="form-control" id="adm-p-purity" type="text" required placeholder="e.g. 22K Gold or 92.5% Sterling Silver">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-p-sort">Display Order</label>
+                <input class="form-control" id="adm-p-sort" type="number" min="1" max="999" step="1" value="10">
+              </div>
+
+              <div class="form-field admin-checkbox-wrap">
+                <label class="admin-checkbox-label">
+                  <input type="checkbox" id="adm-p-featured">
+                  <span>Show in Homepage Featured Grid</span>
+                </label>
+              </div>
+
+              <!-- Front Photo Upload -->
+              <div class="admin-upload-box">
+                <span class="form-label">Front Photo</span>
+                <div class="admin-upload-box__preview">
+                  <img id="adm-p-image-preview" src="assets/logo.png" alt="Front photo preview">
+                </div>
+                <label class="btn btn--outline-dark admin-upload-btn">
+                  <span>Upload Front Photo</span>
+                  <input type="file" id="adm-p-image-file" accept="image/*" hidden>
+                </label>
+                <input class="form-control" id="adm-p-image" type="text" placeholder="Image URL or path (auto-filled on upload)">
+              </div>
+
+              <!-- Detail Photo Upload -->
+              <div class="admin-upload-box">
+                <span class="form-label">Detail &amp; Finish Photo</span>
+                <div class="admin-upload-box__preview">
+                  <img id="adm-p-hover-preview" src="assets/logo.png" alt="Detail photo preview">
+                </div>
+                <label class="btn btn--outline-dark admin-upload-btn">
+                  <span>Upload Detail Photo</span>
+                  <input type="file" id="adm-p-hover-file" accept="image/*" hidden>
+                </label>
+                <input class="form-control" id="adm-p-hover" type="text" placeholder="Detail photo URL or path (auto-filled on upload)">
+              </div>
+
+              <div class="admin-form-grid__full admin-form-actions">
+                <button type="submit" class="btn btn--gold" id="adm-p-save-btn">Save Jewellery Piece Live</button>
+                <button type="button" class="btn btn--outline-dark" id="admin-editor-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="admin-products-list" class="admin-cards-grid"></div>
+        </div>
+
+        <!-- TAB 2: Hero & Bridal Highlights -->
+        <div class="admin-panel" id="admin-panel-hero" role="tabpanel" hidden>
+          <div class="admin-panel__head">
+            <div>
+              <h2>Hero &amp; Bridal Highlights Slides</h2>
+              <p class="admin-panel__sub">Add new Bridal Highlight looks, swap photos, update tab titles/captions, or remove old hero slides.</p>
+            </div>
+            <button type="button" class="btn btn--outline-dark" id="admin-add-hero-btn">+ Add Highlight Slide</button>
+          </div>
+
+          <div id="admin-hero-list" class="admin-stack"></div>
+
+          <div class="admin-sticky-save">
+            <button type="button" class="btn btn--gold" id="admin-save-hero-btn">Save Hero &amp; Bridal Highlights Live</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: Daily Rates, Making Charges & Percentages -->
+        <div class="admin-panel" id="admin-panel-rates" role="tabpanel" hidden>
+          <div class="admin-panel__head">
+            <div>
+              <h2>Metal Rates, Making Charges &amp; Percentages</h2>
+              <p class="admin-panel__sub">Control per-gram rates, making charge %, GST %, and customer-selectable gold karats / silver percentages.</p>
+            </div>
+          </div>
+
+          <form id="admin-rates-form" class="admin-editor-card">
+            <div class="admin-form-grid">
+              <div class="form-field">
+                <label class="form-label" for="adm-r-24k">24K Gold Rate (&#8377; / g)</label>
+                <input class="form-control" id="adm-r-24k" type="number" min="1" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="adm-r-22k">22K Gold Rate (&#8377; / g)</label>
+                <input class="form-control" id="adm-r-22k" type="number" min="1" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="adm-r-18k">18K Gold Rate (&#8377; / g)</label>
+                <input class="form-control" id="adm-r-18k" type="number" min="1" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="adm-r-silver">Silver Rate (&#8377; / g)</label>
+                <input class="form-control" id="adm-r-silver" type="number" min="1" required>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-r-making">Making Charge (%)</label>
+                <input class="form-control" id="adm-r-making" type="number" min="0" max="50" step="0.1" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="adm-r-gst">GST Percentage (%)</label>
+                <input class="form-control" id="adm-r-gst" type="number" min="0" max="30" step="0.1" required>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-r-gold-purities">Gold Karats (comma-separated)</label>
+                <input class="form-control" id="adm-r-gold-purities" type="text" placeholder="18K, 22K, 24K">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="adm-r-silver-pcts">Silver Percentages (comma-separated)</label>
+                <input class="form-control" id="adm-r-silver-pcts" type="text" placeholder="80%, 92.5%, 99.9%">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="adm-r-updated">Rate Date Label</label>
+                <input class="form-control" id="adm-r-updated" type="text" placeholder="e.g. 2 Dec 2026">
+              </div>
+
+              <div class="form-field admin-checkbox-wrap">
+                <label class="admin-checkbox-label">
+                  <input type="checkbox" id="adm-r-autosync">
+                  <span>Auto-refresh daily from internet spot feeds when date advances</span>
+                </label>
+              </div>
+
+              <div class="form-field admin-form-grid__full">
+                <label class="form-label" for="adm-r-note">Rates Footnote</label>
+                <input class="form-control" id="adm-r-note" type="text">
+              </div>
+            </div>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn--gold" id="admin-save-rates-btn">Save Rates &amp; Percentages Live</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 4: Gallery Masonry -->
+        <div class="admin-panel" id="admin-panel-gallery" role="tabpanel" hidden>
+          <div class="admin-panel__head">
+            <div>
+              <h2>The Miley Gallery</h2>
+              <p class="admin-panel__sub">Add new gallery photos, rename pieces, update tags, or delete old photos.</p>
+            </div>
+            <button type="button" class="btn btn--outline-dark" id="admin-add-gallery-btn">+ Add Gallery Photo</button>
+          </div>
+
+          <div id="admin-gallery-list" class="admin-cards-grid"></div>
+
+          <div class="admin-sticky-save">
+            <button type="button" class="btn btn--gold" id="admin-save-gallery-btn">Save Gallery Live</button>
+          </div>
+        </div>
+
+        <!-- TAB 5: Owner Showcase Photo (#our-story) -->
+        <div class="admin-panel" id="admin-panel-story" role="tabpanel" hidden>
+          <div class="admin-panel__head">
+            <div>
+              <h2>Owner Showcase Portrait (#our-story)</h2>
+              <p class="admin-panel__sub">Update the showcase photograph and caption above &ldquo;Rooted in Durgapur, Crafted for Every Home&rdquo;.</p>
+            </div>
+          </div>
+
+          <form id="admin-story-form" class="admin-editor-card">
+            <div class="admin-story-layout">
+              <div class="admin-upload-box">
+                <span class="form-label">Showcase Photo Preview</span>
+                <div class="admin-upload-box__preview admin-upload-box__preview--portrait">
+                  <img id="adm-story-preview" src="assets/img/our-story.webp" alt="Showcase portrait preview">
+                </div>
+                <label class="btn btn--outline-dark admin-upload-btn">
+                  <span>Upload New Showcase Photo</span>
+                  <input type="file" id="adm-story-file" accept="image/*" hidden>
+                </label>
+              </div>
+
+              <div class="admin-story-fields">
+                <div class="form-field">
+                  <label class="form-label" for="adm-story-image">Photo Path or Uploaded URL</label>
+                  <input class="form-control" id="adm-story-image" type="text" required>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="adm-story-caption">Photo Caption</label>
+                  <input class="form-control" id="adm-story-caption" type="text" required>
+                </div>
+
+                <div class="admin-form-actions">
+                  <button type="submit" class="btn btn--gold" id="admin-save-story-btn">Save Showcase Photo Live</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/supabase-store.js" defer></script>
+  <script src="js/products.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

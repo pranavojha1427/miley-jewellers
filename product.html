@@ -170,7 +170,7 @@
 
           <div class="pdp-price-row">
             <strong class="pdp-price-row__main" id="pdp-price-main">&mdash;</strong>
-            <span class="pdp-price-row__tax">Est. total incl. 4% indicative making &amp; 3% GST</span>
+            <span class="pdp-price-row__tax" id="pdp-tax-note">Est. total incl. 4% indicative making &amp; 3% GST</span>
           </div>
 
           <div class="form-field">
@@ -233,11 +233,11 @@
               <strong id="pdp-calc-metal">&mdash;</strong>
             </div>
             <div class="order-breakdown__row">
-              <span>Making Charges (From 4% indicative)</span>
+              <span id="pdp-making-label">Making Charges (From 4% indicative)</span>
               <strong id="pdp-calc-making">&mdash;</strong>
             </div>
             <div class="order-breakdown__row">
-              <span>Indicative GST (3%)</span>
+              <span id="pdp-gst-label">Indicative GST (3%)</span>
               <strong id="pdp-calc-gst">&mdash;</strong>
             </div>
             <div class="order-breakdown__row">
@@ -353,6 +353,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="js/animations.js" defer></script>
+  <script src="js/supabase-store.js" defer></script>
   <script src="js/products.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
