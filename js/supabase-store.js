@@ -158,11 +158,7 @@
     }
 
     const email = String(session.user.email).trim().toLowerCase();
-    const url =
-      SUPABASE_URL +
-      '/rest/v1/shop_owners?email=eq.' +
-      encodeURIComponent(email) +
-      '&select=email';
+    const url = SUPABASE_URL + '/rest/v1/shop_owners?select=email';
 
     const res = await fetch(url, {
       headers: buildHeaders(session.access_token, { Accept: 'application/json' })
@@ -176,7 +172,11 @@
     }
 
     const rows = await res.json();
-    const matched = Array.isArray(rows) && rows.length > 0;
+    const matched =
+      Array.isArray(rows) &&
+      rows.some(function (row) {
+        return String((row && row.email) || '').trim().toLowerCase() === email;
+      });
     return { isOwner: matched, schemaReady: true, email: email };
   }
 
