@@ -11,7 +11,7 @@
       mood: 'gold',
       tabLabel: '01 · Gold',
       modelLabel: '01 · Classic Gold',
-      caption: 'Certified 18K, 22K & 24K gold and fine silver jewellery—order online with safe all-India delivery or visit our Durgapur showroom.',
+      caption: 'Certified 18K, 22K & 24K gold jewellery and fine silver jewellery at our Online Showroom—transparent pricing and insured all-India delivery.',
       imageUrl: 'assets/img/hero-gold.webp',
       imageAlt: 'Model wearing Miley Jewellers certified gold jhumkas, necklace, and bangles'
     },
@@ -93,12 +93,12 @@
       imageAlt: 'Floral carved silver payal anklets with tiny ghungroo drops on emerald tray'
     },
     {
-      title: '08 — Miley Showroom Sanctuary',
-      tag: 'Durgapur Showroom',
+      title: '08 — Miley Online Showroom Edit',
+      tag: 'Online Showroom',
       shape: 'tall',
-      note: 'Emerald velvet displays, warm gold showcases, and private consultation seating.',
+      note: 'Curated emerald-velvet gold and silver showcases photographed for our Durgapur-based Online Showroom.',
       imageUrl: 'assets/img/gallery-08.webp',
-      imageAlt: 'Luxury emerald and gold jewellery showroom display counters and chandelier'
+      imageAlt: 'Miley Jewellers curated emerald and gold Online Showroom showcase edit'
     }
   ];
 

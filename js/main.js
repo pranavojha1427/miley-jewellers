@@ -884,7 +884,7 @@
           statusEl.hidden = false;
           statusEl.classList.remove('rates-status--fallback');
           statusEl.textContent =
-            'Live Durgapur rates are temporarily unavailable. Message us on WhatsApp for today\u2019s verified showroom rate.';
+            'Live Durgapur rates are temporarily unavailable. Message us on WhatsApp for today\u2019s verified Online Showroom rate.';
         } else {
           statusEl.hidden = true;
           statusEl.textContent = '';
@@ -956,7 +956,7 @@
             gstPct: s.gst_pct,
             goldPurities: Array.isArray(s.gold_purities) ? s.gold_purities : null,
             silverPercentages: Array.isArray(s.silver_percentages) ? s.silver_percentages : null,
-            lastUpdated: s.rate_updated_label || 'Showroom Live'
+            lastUpdated: s.rate_updated_label || 'Online Showroom Live'
           },
           s.rate_note
         );
@@ -1644,7 +1644,7 @@
         result.textContent =
           'Insured All-India Delivery is serviceable to pin code ' +
           pin +
-          ' (dispatched safely from Durgapur showroom).';
+          ' (dispatched safely from our Durgapur Online Showroom studio).';
         const checkoutPin = document.getElementById('order-pincode');
         if (checkoutPin && !checkoutPin.value) {
           checkoutPin.value = pin;
@@ -2719,39 +2719,73 @@
         pdpState.weight = pricing.parseWeightGrams(product.weight);
         pdpState.qty = 1;
 
-        document.title = product.name + ' | Miley Jewellers Durgapur';
+        document.title = product.name + ' | Miley Jewellers Online Showroom';
         const seoDesc =
           product.name +
           ' (' +
           (product.purity || product.metal || 'Certified') +
           ', ' +
           (product.weight || '10 g') +
-          ') — transparent pricing, lowest making charges & insured all-India delivery at Miley Jewellers Durgapur.';
+          ') — transparent pricing, lowest making charges & safe insured all-India delivery from Miley Jewellers Online Showroom.';
         const metaDescEl = document.querySelector('meta[name="description"]');
         if (metaDescEl) metaDescEl.setAttribute('content', seoDesc);
         const ogTitleEl = document.querySelector('meta[property="og:title"]');
         if (ogTitleEl) ogTitleEl.setAttribute('content', document.title);
         const ogDescEl = document.querySelector('meta[property="og:description"]');
         if (ogDescEl) ogDescEl.setAttribute('content', seoDesc);
+        const pdpEst = pricing.calculateEstimate(pdpState.metal, pdpState.purity, pdpState.weight, 1, {
+          fixedPrice: product.fixedPrice || null,
+          makingPct: product.makingChargePct !== undefined ? product.makingChargePct : null
+        });
+        let absProductImg = '';
+        let canonicalHref = '';
         if (window.location.protocol !== 'file:') {
-          const cleanCanonical =
+          canonicalHref =
             window.location.origin +
             window.location.pathname.replace(/\.html$/i, '') +
             '?id=' +
             encodeURIComponent(product.id);
           const canonEl = document.querySelector('link[rel="canonical"]');
-          if (canonEl) canonEl.setAttribute('href', cleanCanonical);
+          if (canonEl) canonEl.setAttribute('href', canonicalHref);
           const ogUrlEl = document.querySelector('meta[property="og:url"]');
-          if (ogUrlEl) ogUrlEl.setAttribute('href', cleanCanonical);
+          if (ogUrlEl) ogUrlEl.setAttribute('href', canonicalHref);
           if (product.image) {
             try {
-              const absImg = new URL(product.image, window.location.href).href;
+              absProductImg = new URL(product.image, window.location.href).href;
               const ogImgEl = document.querySelector('meta[property="og:image"]');
-              if (ogImgEl) ogImgEl.setAttribute('content', absImg);
+              if (ogImgEl) ogImgEl.setAttribute('content', absProductImg);
             } catch (_urlErr) {
               // Keep existing og:image if relative URL cannot resolve
             }
           }
+        }
+        let pdpLdEl = document.getElementById('pdp-jsonld');
+        if (!pdpLdEl && document.head) {
+          pdpLdEl = document.createElement('script');
+          pdpLdEl.id = 'pdp-jsonld';
+          pdpLdEl.type = 'application/ld+json';
+          document.head.appendChild(pdpLdEl);
+        }
+        if (pdpLdEl) {
+          const ldData = {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            description: seoDesc,
+            category: product.category || 'Jewellery',
+            material: product.metal || 'Gold',
+            brand: { '@type': 'Brand', name: 'Miley Jewellers' },
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'INR',
+              price: String(pdpEst.total),
+              availability: 'https://schema.org/InStock',
+              url: canonicalHref || 'https://mileyjewellers.in/product?id=' + encodeURIComponent(product.id),
+              seller: { '@type': 'Organization', name: 'Miley Jewellers Online Showroom' }
+            }
+          };
+          if (absProductImg) ldData.image = absProductImg;
+          pdpLdEl.textContent = JSON.stringify(ldData);
         }
         pdpTitle.textContent = product.name;
         if (eyebrow) {

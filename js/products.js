@@ -609,7 +609,7 @@
         price.textContent = formatInr(est.total) + ' (' + selectedPurity + ')';
         estimateNote.textContent =
           weightGrams +
-          ' g \u00B7 Fixed showroom price (incl. ' +
+          ' g \u00B7 Fixed Online Showroom price (incl. ' +
           est.makingChargePct +
           '% making & ' +
           est.gstPct +
